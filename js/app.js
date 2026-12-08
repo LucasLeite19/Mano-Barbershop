@@ -356,7 +356,6 @@
     const preview = document.getElementById("waPreviewText");
     preview.textContent = buildWhatsappMessage();
 
-    const reminderWrap = document.getElementById("reminderActions");
     if (state.selectedDate && state.selectedTime && window.ManoCalendar) {
       const srv = getSelectedService();
       const bookingData = {
@@ -368,9 +367,6 @@
       };
       document.getElementById("btnGoogleCal").href = window.ManoCalendar.buildGoogleCalendarUrl(bookingData);
       document.getElementById("btnDownloadIcs").onclick = () => window.ManoCalendar.downloadICS(bookingData);
-      reminderWrap.classList.remove("hidden");
-    } else {
-      reminderWrap.classList.add("hidden");
     }
   }
 
@@ -393,7 +389,74 @@
     const msg = buildWhatsappMessage();
     const url = `https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     window.open(url, "_blank", "noopener,noreferrer");
-    setNotice(feedback, "WhatsApp aberto com os dados do seu horário! Se quiser, salve o lembrete abaixo no seu celular.", "is-ok");
+    setNotice(feedback, "WhatsApp aberto com os dados do seu horário! Após a confirmação da barbearia, salve o lembrete abaixo.", "is-ok");
+    document.getElementById("reminderActions").classList.remove("hidden");
+  }
+
+  // ---------- Feed Oficial do Instagram via Serverless (/api/instagram) ----------
+  async function loadInstagramFeed() {
+    try {
+      const res = await fetch("/api/instagram", { headers: { Accept: "application/json" } });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !data.configured || data.unavailable) return;
+
+      if (data.profile) {
+        const userEl = document.getElementById("instaUsername");
+        const statsEl = document.getElementById("instaStats");
+        const avatarEl = document.getElementById("instaAvatar");
+
+        if (data.profile.username && userEl) {
+          userEl.textContent = `@${data.profile.username}`;
+        }
+        if (data.profile.followers_count != null && statsEl) {
+          const followers = Number(data.profile.followers_count).toLocaleString("pt-BR");
+          statsEl.textContent = `${followers} seguidores · Esteio – RS`;
+        }
+        if (data.profile.profile_picture_url && avatarEl) {
+          const img = document.createElement("img");
+          img.src = data.profile.profile_picture_url;
+          img.alt = "Foto de perfil @manobarber_oficial";
+          img.loading = "lazy";
+          clearEl(avatarEl);
+          avatarEl.appendChild(img);
+        }
+      }
+
+      if (Array.isArray(data.posts) && data.posts.length > 0) {
+        const grid = document.getElementById("instaFeedGrid");
+        clearEl(grid);
+
+        data.posts.forEach((post) => {
+          const card = document.createElement("a");
+          card.className = "insta-card";
+          card.href = post.permalink;
+          card.target = "_blank";
+          card.rel = "noopener noreferrer";
+
+          const mediaWrap = document.createElement("div");
+          mediaWrap.className = "insta-post-media";
+
+          const img = document.createElement("img");
+          img.src = post.image_url;
+          img.alt = post.caption || "Publicação da Mano Barbershop no Instagram";
+          img.loading = "lazy";
+          mediaWrap.appendChild(img);
+          card.appendChild(mediaWrap);
+
+          if (post.caption) {
+            const cap = document.createElement("div");
+            cap.className = "insta-post-caption";
+            cap.textContent = post.caption;
+            card.appendChild(cap);
+          }
+
+          grid.appendChild(card);
+        });
+      }
+    } catch {
+      // Mantém o fallback visual silenciosamente caso o endpoint não esteja disponível localmente
+    }
   }
 
   // ---------- Carregamento automático de fotos reais em assets/ ----------
@@ -450,6 +513,7 @@
     updateNextAvailableText();
     updateWhatsappPreview();
     hydrateRealPhotos();
+    loadInstagramFeed();
   }
 
   document.addEventListener("DOMContentLoaded", init);
