@@ -25,19 +25,11 @@
     { id: "corte-infantil", name: "Corte Infantil", description: "Atendimento paciente e cuidadoso para crianças.", duration_minutes: 30, price: null, category: "barber" },
     { id: "pezinho-sobrancelha", name: "Pezinho & Sobrancelha", description: "Acabamento de contorno e design de sobrancelha na navalha.", duration_minutes: 20, price: null, category: "barber" },
     { id: "pigmentacao-luzes", name: "Pigmentação / Luzes", description: "Realce de contornos ou luzes sob medida.", duration_minutes: 60, price: null, category: "barber" },
-    { id: "tatuagem", name: "Tatuagem (Orçamento / Sessão)", description: "Atendimento no estúdio parceiro com o tatuador Fernando Martins.", duration_minutes: 60, price: null, category: "tattoo" }
+    { id: "tatuagem-orcamento", name: "Tatuagem — Orçamento / Avaliação", description: "Conversa e orçamento no estúdio parceiro com o tatuador Fernando Martins.", duration_minutes: 30, price: null, category: "tattoo" },
+    { id: "tatuagem-sessao", name: "Tatuagem — Sessão", description: "Agendamento de sessão de tatuagem com o tatuador Fernando Martins.", duration_minutes: 60, price: null, category: "tattoo" }
   ];
 
-  const BARBER_PROFESSIONALS = [
-    "Ederson Mirapalhete (Mano)",
-    "Handerson",
-    "Luis Rosales",
-    "Sem preferência"
-  ];
-
-  const TATTOO_PROFESSIONALS = [
-    "Fernando Martins (Tatuador)"
-  ];
+  const TATTOO_PROFESSIONAL = "Fernando Martins (Tatuador)";
 
   const WEEKDAYS_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
   const WEEKDAYS_FULL = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
@@ -161,16 +153,9 @@
   // ---------- Renderização de Serviços ----------
   function renderServices() {
     const grid = document.getElementById("servicesGrid");
-    const select = document.getElementById("serviceSelect");
     clearEl(grid);
-    clearEl(select);
 
     SERVICES.forEach((srv) => {
-      const opt = document.createElement("option");
-      opt.value = srv.id;
-      opt.textContent = `${srv.name} (${srv.duration_minutes} min)`;
-      select.appendChild(opt);
-
       const card = document.createElement("article");
       card.className = "service-card";
 
@@ -200,8 +185,13 @@
       btn.className = "btn btn-outline btn-sm";
       btn.textContent = "Agendar este";
       btn.addEventListener("click", () => {
-        select.value = srv.id;
-        syncProfessionalsForService();
+        const barberSelect = document.getElementById("barberSelect");
+        if (srv.category === "tattoo") {
+          barberSelect.value = TATTOO_PROFESSIONAL;
+        } else if (barberSelect.value === TATTOO_PROFESSIONAL) {
+          barberSelect.value = "Ederson Mirapalhete (Mano)";
+        }
+        syncServicesForProfessional(srv.id);
         updateWhatsappPreview();
         document.getElementById("agendar").scrollIntoView({ behavior: "smooth" });
       });
@@ -323,21 +313,22 @@
     return SERVICES.find((s) => s.id === id) || SERVICES[0];
   }
 
-  function syncProfessionalsForService() {
-    const srv = getSelectedService();
-    const select = document.getElementById("barberSelect");
-    const list = srv.category === "tattoo" ? TATTOO_PROFESSIONALS : BARBER_PROFESSIONALS;
-    const prev = select.value;
+  function syncServicesForProfessional(preferredServiceId) {
+    const barber = document.getElementById("barberSelect").value;
+    const category = barber === TATTOO_PROFESSIONAL ? "tattoo" : "barber";
+    const select = document.getElementById("serviceSelect");
+    const prev = preferredServiceId || select.value;
+    const list = SERVICES.filter((s) => s.category === category);
 
     clearEl(select);
-    list.forEach((name) => {
+    list.forEach((srv) => {
       const opt = document.createElement("option");
-      opt.value = name;
-      opt.textContent = name;
+      opt.value = srv.id;
+      opt.textContent = `${srv.name} (${srv.duration_minutes} min)`;
       select.appendChild(opt);
     });
 
-    if (list.includes(prev)) {
+    if (list.some((s) => s.id === prev)) {
       select.value = prev;
     }
   }
@@ -437,12 +428,12 @@
       });
     });
 
-    document.getElementById("serviceSelect").addEventListener("change", () => {
-      syncProfessionalsForService();
+    document.getElementById("barberSelect").addEventListener("change", () => {
+      syncServicesForProfessional();
       updateWhatsappPreview();
     });
 
-    ["barberSelect", "clientName", "clientNotes"].forEach((id) => {
+    ["serviceSelect", "clientName", "clientNotes"].forEach((id) => {
       const el = document.getElementById(id);
       el.addEventListener("change", updateWhatsappPreview);
       el.addEventListener("input", updateWhatsappPreview);
@@ -453,7 +444,7 @@
     updateOpenStatus();
     setInterval(updateOpenStatus, 60000);
     renderServices();
-    syncProfessionalsForService();
+    syncServicesForProfessional();
     renderDays();
     renderSlots();
     updateNextAvailableText();
