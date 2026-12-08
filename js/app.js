@@ -1,10 +1,9 @@
 /**
- * Landing Page Pública — Mano Barbershop
+ * Landing Page Pública — Mano Barbershop (Fluxo direto via WhatsApp)
  *
  * Princípios de segurança e integridade:
  * - Zero `innerHTML` com dados dinâmicos (renderização via DOM seguro / `textContent`).
- * - Nunca inventa ou simula disponibilidade ou confirmação quando o Supabase não está configurado.
- * - Preços exibidos como "A confirmar" até que sejam carregados do banco real.
+ * - Preços exibidos como "A consultar" até confirmação dos valores oficiais com a barbearia.
  * - Fuso horário consistente: America/Sao_Paulo.
  */
 
@@ -18,9 +17,8 @@
     "18:00", "18:30", "19:00", "19:30", "20:00", "20:30"
   ];
 
-  // Catálogo base apenas para exibição estrutural quando o banco ainda não foi conectado.
-  // Valores ficam explicitamente como null ("A confirmar") para nunca inventar preços.
-  const FALLBACK_SERVICES = [
+  // Catálogo base — valores definidos como null ("A consultar") para não inventar preços
+  const SERVICES = [
     { id: "corte-masculino", name: "Corte Masculino", description: "Corte tradicional ou degradê com acabamento na navalha.", duration_minutes: 40, price: null },
     { id: "barba-completa", name: "Barba Completa na Navalha", description: "Modelagem, toalha quente e acabamento na navalha.", duration_minutes: 30, price: null },
     { id: "combo-corte-barba", name: "Combo Corte + Barba", description: "Corte masculino completo + barba na navalha.", duration_minutes: 60, price: null },
@@ -29,14 +27,12 @@
     { id: "pigmentacao-luzes", name: "Pigmentação / Luzes", description: "Realce de contornos ou luzes sob medida.", duration_minutes: 60, price: null }
   ];
 
+  const WEEKDAYS_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  const WEEKDAYS_FULL = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+
   const state = {
-    backendReady: false,
-    services: [...FALLBACK_SERVICES],
-    busySlots: [], // { booking_date, booking_time, barber_name, slot_type }
     selectedDate: null,
-    selectedTime: null,
-    lastBooking: null,
-    lookupBooking: null
+    selectedTime: null
   };
 
   // ---------- Helpers de Data (America/Sao_Paulo) ----------
@@ -74,7 +70,17 @@
     return `${d}/${m}/${y}`;
   }
 
-  const WEEKDAYS_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+  function formatDayFull(isoDate) {
+    if (!isoDate) return "A combinar";
+    const dow = getWeekdayFromIso(isoDate);
+    return `${WEEKDAYS_FULL[dow]}, ${formatDateBR(isoDate)}`;
+  }
+
+  function formatBRL(value) {
+    const num = Number(value);
+    if (!Number.isFinite(num) || num <= 0) return "A consultar";
+    return num.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
 
   // ---------- Helpers DOM seguros ----------
   function clearEl(el) {
@@ -112,7 +118,6 @@
     }
   }
 
-  // ---------- Regras de Ocupação de Horários ----------
   function isSlotPast(dateStr, timeStr) {
     const now = getBrazilNowParts();
     if (dateStr < now.dateStr) return true;
@@ -121,62 +126,39 @@
     return h * 60 + m <= now.hour * 60 + now.minute + 15;
   }
 
-  function isSlotBusy(dateStr, timeStr, barberName) {
-    if (isSlotPast(dateStr, timeStr)) return true;
-    return state.busySlots.some((slot) => {
-      if (slot.booking_date !== dateStr || slot.booking_time !== timeStr) return false;
-      if (slot.barber_name === "Todos") return true;
-      if (barberName === "Sem preferência") {
-        // Sem preferência só fica indisponível se ambos barbeiros estiverem ocupados
-        return false;
-      }
-      return slot.barber_name === barberName;
-    });
-  }
-
-  function getAvailableSlotsForDay(dateStr, barberName) {
+  function getAvailableSlotsForDay(dateStr) {
     if (getWeekdayFromIso(dateStr) === 0) return [];
-    return TIME_SLOTS.filter((t) => !isSlotBusy(dateStr, t, barberName));
+    return TIME_SLOTS.filter((t) => !isSlotPast(dateStr, t));
   }
 
   function updateNextAvailableText() {
     const el = document.getElementById("nextSlotText");
-    if (!state.backendReady) {
-      el.textContent = "Consulte pelo WhatsApp";
-      return;
-    }
     const now = getBrazilNowParts();
-    const barber = document.getElementById("barberSelect").value;
     for (let i = 0; i < 14; i++) {
       const dateStr = addDaysToIso(now.dateStr, i);
-      const free = getAvailableSlotsForDay(dateStr, barber);
+      const free = getAvailableSlotsForDay(dateStr);
       if (free.length > 0) {
-        const prefix = i === 0 ? "Hoje" : i === 1 ? "Amanhã" : formatDateBR(dateStr);
+        const prefix = i === 0 ? "Hoje" : i === 1 ? "Amanhã" : `${WEEKDAYS_SHORT[getWeekdayFromIso(dateStr)]} (${dateStr.slice(8, 10)}/${dateStr.slice(5, 7)})`;
         el.textContent = `${prefix} às ${free[0]}`;
         return;
       }
     }
-    el.textContent = "Agenda cheia nos próximos 14 dias";
+    el.textContent = "Consulte pelo WhatsApp";
   }
 
   // ---------- Renderização de Serviços ----------
   function renderServices() {
     const grid = document.getElementById("servicesGrid");
     const select = document.getElementById("serviceSelect");
-    const previousValue = select.value;
-
     clearEl(grid);
     clearEl(select);
 
-    state.services.forEach((srv) => {
-      // Option no select
+    SERVICES.forEach((srv) => {
       const opt = document.createElement("option");
       opt.value = srv.id;
-      const priceLabel = srv.price ? ` — ${window.ManoBackend.formatBRL(srv.price)}` : "";
-      opt.textContent = `${srv.name} (${srv.duration_minutes} min)${priceLabel}`;
+      opt.textContent = `${srv.name} (${srv.duration_minutes} min)`;
       select.appendChild(opt);
 
-      // Card no catálogo
       const card = document.createElement("article");
       card.className = "service-card";
 
@@ -187,16 +169,14 @@
       const title = document.createElement("h3");
       title.textContent = srv.name;
       const desc = document.createElement("p");
-      desc.textContent = srv.description || "";
-      info.appendChild(title);
-      info.appendChild(desc);
+      desc.textContent = srv.description;
+      info.append(title, desc);
 
       const price = document.createElement("div");
       price.className = "service-price";
-      price.textContent = window.ManoBackend.formatBRL(srv.price);
+      price.textContent = formatBRL(srv.price);
 
-      top.appendChild(info);
-      top.appendChild(price);
+      top.append(info, price);
 
       const meta = document.createElement("div");
       meta.className = "service-meta";
@@ -206,23 +186,17 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn btn-outline btn-sm";
-      btn.textContent = "Selecionar";
+      btn.textContent = "Agendar este";
       btn.addEventListener("click", () => {
         select.value = srv.id;
+        updateWhatsappPreview();
         document.getElementById("agendar").scrollIntoView({ behavior: "smooth" });
       });
 
-      meta.appendChild(dur);
-      meta.appendChild(btn);
-
-      card.appendChild(top);
-      card.appendChild(meta);
+      meta.append(dur, btn);
+      card.append(top, meta);
       grid.appendChild(card);
     });
-
-    if (previousValue && state.services.some((s) => s.id === previousValue)) {
-      select.value = previousValue;
-    }
   }
 
   // ---------- Renderização de Dias (14 dias) e Horários ----------
@@ -231,14 +205,13 @@
     clearEl(strip);
 
     const now = getBrazilNowParts();
-    const barber = document.getElementById("barberSelect").value;
     let firstValidDate = null;
 
     for (let i = 0; i < 14; i++) {
       const dateStr = addDaysToIso(now.dateStr, i);
       const dow = getWeekdayFromIso(dateStr);
       const isSunday = dow === 0;
-      const freeSlots = isSunday ? [] : getAvailableSlotsForDay(dateStr, barber);
+      const freeSlots = getAvailableSlotsForDay(dateStr);
       const isDisabled = isSunday || freeSlots.length === 0;
 
       if (!isDisabled && !firstValidDate) {
@@ -266,31 +239,32 @@
         statusEl.textContent = "Fechado";
       } else if (freeSlots.length === 0) {
         statusEl.classList.add("full");
-        statusEl.textContent = "Lotado";
-      } else if (freeSlots.length <= 4) {
-        statusEl.classList.add("few");
-        statusEl.textContent = "Últimos";
+        statusEl.textContent = "Encerrado";
       } else {
         statusEl.classList.add("free");
-        statusEl.textContent = "Livre";
+        statusEl.textContent = "Aberto";
       }
 
-      btn.appendChild(weekEl);
-      btn.appendChild(numEl);
-      btn.appendChild(statusEl);
-
+      btn.append(weekEl, numEl, statusEl);
       btn.addEventListener("click", () => {
         state.selectedDate = dateStr;
-        state.selectedTime = null;
+        const slots = getAvailableSlotsForDay(dateStr);
+        state.selectedTime = slots.length > 0 ? slots[0] : null;
         renderDays();
         renderSlots();
+        updateWhatsappPreview();
       });
 
       strip.appendChild(btn);
     }
 
-    if (!state.selectedDate || getWeekdayFromIso(state.selectedDate) === 0) {
+    if (!state.selectedDate || getWeekdayFromIso(state.selectedDate) === 0 || getAvailableSlotsForDay(state.selectedDate).length === 0) {
       state.selectedDate = firstValidDate;
+    }
+
+    if (state.selectedDate && (!state.selectedTime || isSlotPast(state.selectedDate, state.selectedTime))) {
+      const slots = getAvailableSlotsForDay(state.selectedDate);
+      state.selectedTime = slots.length > 0 ? slots[0] : null;
     }
 
     strip.querySelectorAll(".day-btn").forEach((btn) => {
@@ -308,264 +282,98 @@
       return;
     }
 
-    label.textContent = `— ${formatDateBR(state.selectedDate)}`;
-    const barber = document.getElementById("barberSelect").value;
+    label.textContent = `— ${formatDayFull(state.selectedDate)}`;
 
     TIME_SLOTS.forEach((timeStr) => {
-      const busy = isSlotBusy(state.selectedDate, timeStr, barber);
+      const past = isSlotPast(state.selectedDate, timeStr);
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "slot-btn";
       btn.textContent = timeStr;
-      btn.disabled = busy;
-      if (busy) btn.classList.add("is-busy");
-      if (state.selectedTime === timeStr && !busy) btn.classList.add("is-selected");
+      btn.disabled = past;
+      if (past) btn.classList.add("is-busy");
+      if (state.selectedTime === timeStr && !past) btn.classList.add("is-selected");
 
       btn.addEventListener("click", () => {
         state.selectedTime = timeStr;
         renderSlots();
+        updateWhatsappPreview();
       });
 
       grid.appendChild(btn);
     });
   }
 
-  // ---------- Renderização de Comprovante Seguro ----------
-  function renderBookingReceipt(targetCodeEl, targetListEl, googleBtn, icsBtn, booking) {
-    targetCodeEl.textContent = `Código: ${booking.booking_code}`;
-    clearEl(targetListEl);
-
-    const rows = [
-      ["Serviço", booking.service_name],
-      ["Profissional", booking.barber_name],
-      ["Data", formatDateBR(booking.booking_date)],
-      ["Horário", booking.booking_time],
-      ["Status", booking.status || "pendente"]
-    ];
-    if (booking.price || booking.final_price) {
-      rows.push(["Valor", window.ManoBackend.formatBRL(booking.price || booking.final_price)]);
-    }
-
-    rows.forEach(([k, v]) => {
-      const li = document.createElement("li");
-      const label = document.createTextNode(`${k}: `);
-      const strong = document.createElement("strong");
-      strong.textContent = String(v);
-      li.appendChild(label);
-      li.appendChild(strong);
-      targetListEl.appendChild(li);
-    });
-
-    googleBtn.href = window.ManoCalendar.buildGoogleCalendarUrl(booking);
-    icsBtn.onclick = () => window.ManoCalendar.downloadICS(booking);
+  // ---------- Mensagem do WhatsApp + Lembretes ----------
+  function getSelectedService() {
+    const id = document.getElementById("serviceSelect").value;
+    return SERVICES.find((s) => s.id === id) || SERVICES[0];
   }
 
-  // ---------- Carregamento do Supabase ----------
-  async function loadBackendData() {
-    const notice = document.getElementById("backendNotice");
-    const btnOnline = document.getElementById("btnConfirmOnline");
-    const client = window.ManoBackend.getClient();
+  function buildWhatsappMessage() {
+    const srv = getSelectedService();
+    const barber = document.getElementById("barberSelect").value;
+    const name = document.getElementById("clientName").value.trim();
+    const notes = document.getElementById("clientNotes").value.trim();
 
-    if (!client) {
-      state.backendReady = false;
-      btnOnline.disabled = true;
-      setNotice(
-        notice,
-        "Agenda online em configuração (Supabase ainda não conectado). Você já pode escolher serviço, data e horário abaixo e confirmar direto pelo botão 'Agendar pelo WhatsApp'.",
-        "is-warn"
-      );
-      renderServices();
-      renderDays();
-      renderSlots();
-      updateNextAvailableText();
-      return;
-    }
-
-    try {
-      const now = getBrazilNowParts();
-      const endIso = addDaysToIso(now.dateStr, 14);
-
-      const [servicesRes, busyRes] = await Promise.all([
-        client.from("services").select("id, name, description, duration_minutes, price").eq("active", true).order("sort_order", { ascending: true }),
-        client.rpc("get_busy_slots", { p_start_date: now.dateStr, p_end_date: endIso })
-      ]);
-
-      if (servicesRes.error || busyRes.error) {
-        throw servicesRes.error || busyRes.error;
-      }
-
-      if (Array.isArray(servicesRes.data) && servicesRes.data.length > 0) {
-        state.services = servicesRes.data;
-      }
-      state.busySlots = Array.isArray(busyRes.data) ? busyRes.data : [];
-      state.backendReady = true;
-      btnOnline.disabled = false;
-      hideNotice(notice);
-    } catch {
-      state.backendReady = false;
-      btnOnline.disabled = true;
-      setNotice(
-        notice,
-        "Agenda online temporariamente indisponível. Você pode agendar agora mesmo pelo WhatsApp clicando no botão verde abaixo.",
-        "is-error"
-      );
-    }
-
-    renderServices();
-    renderDays();
-    renderSlots();
-    updateNextAvailableText();
+    return [
+      "Olá! Gostaria de agendar um horário na Mano Barbershop:",
+      `• Serviço: ${srv.name}`,
+      `• Profissional: ${barber}`,
+      `• Dia: ${formatDayFull(state.selectedDate)}`,
+      `• Horário: ${state.selectedTime || "A combinar"}`,
+      name ? `• Nome: ${name}` : "• Nome: (preencha acima)",
+      notes ? `• Observação: ${notes}` : null
+    ]
+      .filter(Boolean)
+      .join("\n");
   }
 
-  // ---------- Eventos do Formulário ----------
-  async function handleOnlineBooking(event) {
+  function updateWhatsappPreview() {
+    const preview = document.getElementById("waPreviewText");
+    preview.textContent = buildWhatsappMessage();
+
+    const reminderWrap = document.getElementById("reminderActions");
+    if (state.selectedDate && state.selectedTime && window.ManoCalendar) {
+      const srv = getSelectedService();
+      const bookingData = {
+        service_name: srv.name,
+        barber_name: document.getElementById("barberSelect").value,
+        booking_date: state.selectedDate,
+        booking_time: state.selectedTime,
+        duration_minutes: srv.duration_minutes
+      };
+      document.getElementById("btnGoogleCal").href = window.ManoCalendar.buildGoogleCalendarUrl(bookingData);
+      document.getElementById("btnDownloadIcs").onclick = () => window.ManoCalendar.downloadICS(bookingData);
+      reminderWrap.classList.remove("hidden");
+    } else {
+      reminderWrap.classList.add("hidden");
+    }
+  }
+
+  function handleWhatsappSubmit(event) {
     event.preventDefault();
     const feedback = document.getElementById("bookingFeedback");
     hideNotice(feedback);
 
-    // Honeypot anti-bot
-    if (document.getElementById("hpWebsite").value.trim() !== "") {
-      return;
-    }
-
-    if (!state.backendReady) {
-      setNotice(feedback, "Agendamento online indisponível no momento. Utilize o botão 'Agendar pelo WhatsApp'.", "is-warn");
-      return;
-    }
-
-    const serviceId = document.getElementById("serviceSelect").value;
-    const barberName = document.getElementById("barberSelect").value;
-    const clientName = document.getElementById("clientName").value.trim();
-    const clientPhone = document.getElementById("clientPhone").value.trim();
-    const notes = document.getElementById("clientNotes").value.trim();
-
+    const name = document.getElementById("clientName").value.trim();
     if (!state.selectedDate || !state.selectedTime) {
-      setNotice(feedback, "Selecione uma data e um horário livre antes de confirmar.", "is-warn");
+      setNotice(feedback, "Escolha um dia e um horário antes de enviar pelo WhatsApp.", "is-warn");
       return;
     }
-    if (clientName.length < 2) {
-      setNotice(feedback, "Informe seu nome completo.", "is-warn");
-      return;
-    }
-    if (clientPhone.replace(/\D/g, "").length < 10) {
-      setNotice(feedback, "Informe um número de WhatsApp válido com DDD.", "is-warn");
+    if (name.length < 2) {
+      setNotice(feedback, "Informe seu nome para enviarmos a mensagem certinha no WhatsApp.", "is-warn");
+      document.getElementById("clientName").focus();
       return;
     }
 
-    const btn = document.getElementById("btnConfirmOnline");
-    btn.disabled = true;
-    btn.textContent = "Confirmando...";
-
-    try {
-      const client = window.ManoBackend.getClient();
-      const { data, error } = await client.rpc("create_public_booking", {
-        p_client_name: clientName,
-        p_client_phone: clientPhone,
-        p_service_id: serviceId,
-        p_barber_name: barberName,
-        p_booking_date: state.selectedDate,
-        p_booking_time: state.selectedTime,
-        p_notes: notes || null
-      });
-
-      if (error) throw error;
-
-      const serviceObj = state.services.find((s) => s.id === serviceId);
-      const booking = {
-        ...data,
-        duration_minutes: serviceObj ? serviceObj.duration_minutes : 40
-      };
-      state.lastBooking = booking;
-
-      const receiptBox = document.getElementById("receiptBox");
-      renderBookingReceipt(
-        document.getElementById("receiptCode"),
-        document.getElementById("receiptDetails"),
-        document.getElementById("btnGoogleCal"),
-        document.getElementById("btnDownloadIcs"),
-        booking
-      );
-      receiptBox.classList.remove("hidden");
-
-      setNotice(feedback, "Horário reservado com sucesso!", "is-ok");
-      document.getElementById("bookingForm").reset();
-      state.selectedTime = null;
-      await loadBackendData();
-    } catch (err) {
-      setNotice(feedback, window.ManoBackend.toSafeUserError(err), "is-error");
-    } finally {
-      btn.disabled = !state.backendReady;
-      btn.textContent = "Confirmar Agendamento Online";
-    }
-  }
-
-  function handleWhatsappBooking() {
-    const serviceId = document.getElementById("serviceSelect").value;
-    const serviceObj = state.services.find((s) => s.id === serviceId);
-    const barberName = document.getElementById("barberSelect").value;
-    const clientName = document.getElementById("clientName").value.trim();
-    const notes = document.getElementById("clientNotes").value.trim();
-
-    const lines = [
-      "Olá! Gostaria de agendar na Mano Barbershop:",
-      `• Serviço: ${serviceObj ? serviceObj.name : "A definir"}`,
-      `• Profissional: ${barberName}`,
-      `• Data: ${state.selectedDate ? formatDateBR(state.selectedDate) : "A combinar"}`,
-      `• Horário: ${state.selectedTime || "A combinar"}`,
-      clientName ? `• Nome: ${clientName}` : null,
-      notes ? `• Obs.: ${notes}` : null
-    ].filter(Boolean);
-
-    const url = `https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
+    const msg = buildWhatsappMessage();
+    const url = `https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     window.open(url, "_blank", "noopener,noreferrer");
+    setNotice(feedback, "WhatsApp aberto com os dados do seu horário! Se quiser, salve o lembrete abaixo no seu celular.", "is-ok");
   }
 
-  async function handleLookup(event) {
-    event.preventDefault();
-    const feedback = document.getElementById("lookupFeedback");
-    const resultBox = document.getElementById("lookupResult");
-    hideNotice(feedback);
-    resultBox.classList.add("hidden");
-
-    const client = window.ManoBackend.getClient();
-    if (!client) {
-      setNotice(feedback, "Consulta online indisponível enquanto o banco de dados não estiver conectado.", "is-warn");
-      return;
-    }
-
-    const code = document.getElementById("lookupCode").value.trim();
-    const last4 = document.getElementById("lookupLast4").value.replace(/\D/g, "");
-    if (!code || last4.length !== 4) {
-      setNotice(feedback, "Informe o código da reserva e os 4 últimos dígitos do WhatsApp.", "is-warn");
-      return;
-    }
-
-    try {
-      const { data, error } = await client.rpc("lookup_booking", {
-        p_booking_code: code,
-        p_phone_last4: last4
-      });
-      if (error) throw error;
-      if (!data) {
-        setNotice(feedback, "Nenhuma reserva encontrada com esses dados. Verifique o código e os 4 últimos dígitos.", "is-warn");
-        return;
-      }
-
-      state.lookupBooking = data;
-      renderBookingReceipt(
-        document.getElementById("lookupResultCode"),
-        document.getElementById("lookupResultDetails"),
-        document.getElementById("lookupGoogleCal"),
-        document.getElementById("lookupDownloadIcs"),
-        data
-      );
-      resultBox.classList.remove("hidden");
-    } catch {
-      setNotice(feedback, "Não foi possível consultar sua reserva no momento.", "is-error");
-    }
-  }
-
-  // ---------- Carregamento automático de fotos reais se existirem em assets/ ----------
+  // ---------- Carregamento automático de fotos reais em assets/ ----------
   function hydrateRealPhotos() {
     document.querySelectorAll(".space-photo-slot[data-asset]").forEach((slot) => {
       const src = slot.getAttribute("data-asset");
@@ -580,7 +388,6 @@
     });
   }
 
-  // ---------- Inicialização ----------
   function init() {
     document.getElementById("currentYear").textContent = String(new Date().getFullYear());
 
@@ -598,33 +405,22 @@
       });
     });
 
-    // Máscara simples de WhatsApp
-    document.getElementById("clientPhone").addEventListener("input", (e) => {
-      const digits = e.target.value.replace(/\D/g, "").slice(0, 11);
-      if (digits.length > 6) {
-        e.target.value = `(${digits.slice(0, 2)}) ${digits.slice(2, 7)}-${digits.slice(7)}`;
-      } else if (digits.length > 2) {
-        e.target.value = `(${digits.slice(0, 2)}) ${digits.slice(2)}`;
-      } else {
-        e.target.value = digits;
-      }
+    ["serviceSelect", "barberSelect", "clientName", "clientNotes"].forEach((id) => {
+      const el = document.getElementById(id);
+      el.addEventListener("change", updateWhatsappPreview);
+      el.addEventListener("input", updateWhatsappPreview);
     });
 
-    document.getElementById("barberSelect").addEventListener("change", () => {
-      state.selectedTime = null;
-      renderDays();
-      renderSlots();
-      updateNextAvailableText();
-    });
-
-    document.getElementById("bookingForm").addEventListener("submit", handleOnlineBooking);
-    document.getElementById("btnBookWhatsapp").addEventListener("click", handleWhatsappBooking);
-    document.getElementById("lookupForm").addEventListener("submit", handleLookup);
+    document.getElementById("bookingForm").addEventListener("submit", handleWhatsappSubmit);
 
     updateOpenStatus();
     setInterval(updateOpenStatus, 60000);
+    renderServices();
+    renderDays();
+    renderSlots();
+    updateNextAvailableText();
+    updateWhatsappPreview();
     hydrateRealPhotos();
-    loadBackendData();
   }
 
   document.addEventListener("DOMContentLoaded", init);

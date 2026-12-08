@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mano Barbershop — Esteio, RS | Onde estilo e amizade se encontram</title>
-  <meta name="description" content="Mano Barbershop em Esteio (RS) — Rua Caxias, 54, Centro. Avaliação 5.0 no Google (350 avaliações). Agende online ou pelo WhatsApp.">
+  <meta name="description" content="Mano Barbershop em Esteio (RS) — Rua Caxias, 54, Centro. Avaliação 5.0 no Google (350 avaliações). Escolha serviço, barbeiro, dia e horário e confirme direto no WhatsApp.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -33,7 +33,6 @@
       <nav class="nav-links" aria-label="Navegação principal">
         <a href="#servicos">Serviços</a>
         <a href="#agendar">Agendar</a>
-        <a href="#meus-agendamentos">Meus Agendamentos</a>
         <a href="#espaco">O Espaço</a>
         <a href="#avaliacoes">Avaliações</a>
         <a href="#localizacao">Localização</a>
@@ -47,8 +46,7 @@
 
     <nav class="mobile-nav" id="mobileNav" aria-label="Menu mobile">
       <a href="#servicos">Serviços</a>
-      <a href="#agendar">Agendar Online</a>
-      <a href="#meus-agendamentos">Meus Agendamentos</a>
+      <a href="#agendar">Marcar Horário</a>
       <a href="#espaco">O Espaço</a>
       <a href="#avaliacoes">Avaliações</a>
       <a href="#localizacao">Localização</a>
@@ -63,7 +61,7 @@
           <div class="eyebrow">Estilo • Confiança • Respeito</div>
           <h1>Onde estilo e amizade se encontram.</h1>
           <p class="hero-lead">
-            Mais que um corte, uma experiência. Com <strong>Ederson Mirapalhete</strong> e equipe no coração de Esteio — ambiente climatizado, familiar, mesa de sinuca, bar gelado e estúdio de tattoo parceiro.
+            Mais que um corte, uma experiência. Com <strong>Ederson Mirapalhete</strong> e equipe no coração de Esteio — escolha seu serviço, dia e horário aqui e envie direto para o nosso WhatsApp em um clique.
           </p>
 
           <div class="hero-badges">
@@ -78,9 +76,9 @@
           </div>
 
           <div class="hero-cta">
-            <a href="#agendar" class="btn btn-primary">Ver Agenda &amp; Marcar Online</a>
-            <a href="https://wa.me/5551985353015?text=Ol%C3%A1%21%20Gostaria%20de%20agendar%20um%20hor%C3%A1rio%20na%20Mano%20Barbershop." target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
-              Agendar pelo WhatsApp
+            <a href="#agendar" class="btn btn-primary">Escolher Horário</a>
+            <a href="https://wa.me/5551985353015?text=Ol%C3%A1%21%20Vim%20pelo%20site%20da%20Mano%20Barbershop%20e%20gostaria%20de%20marcar%20um%20hor%C3%A1rio." target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
+              Falar no WhatsApp
             </a>
           </div>
         </div>
@@ -95,7 +93,7 @@
           <ul class="hero-meta-list">
             <li><span>Funcionamento</span><strong>Seg a Sáb · 09h às 21h</strong></li>
             <li><span>Domingo</span><strong>Fechado</strong></li>
-            <li><span>Próximo horário livre</span><strong id="nextSlotText">Verificando agenda...</strong></li>
+            <li><span>Próximo horário</span><strong id="nextSlotText">Calculando...</strong></li>
             <li><span>WhatsApp</span><strong>(51) 98535-3015</strong></li>
             <li><span>Instagram</span><strong><a href="https://www.instagram.com/manobarber_oficial?cnvx=N3N4cDhud3hzbnQx" target="_blank" rel="noopener noreferrer">@manobarber_oficial</a></strong></li>
           </ul>
@@ -107,27 +105,25 @@
     <section class="section" id="servicos">
       <div class="container">
         <div class="section-head">
-          <h2>Catálogo de Serviços</h2>
-          <p>Escolha o serviço desejado para selecionar automaticamente na agenda abaixo.</p>
+          <h2>Serviços</h2>
+          <p>Toque em qualquer serviço abaixo para selecionar automaticamente na agenda e enviar pelo WhatsApp.</p>
         </div>
         <div class="services-grid" id="servicesGrid"></div>
       </div>
     </section>
 
-    <!-- Agenda & Agendamento Online -->
+    <!-- Agendamento Direto pelo WhatsApp -->
     <section class="section section-alt" id="agendar">
       <div class="container">
         <div class="section-head">
-          <h2>Agenda &amp; Agendamento Online</h2>
-          <p>Consulte os próximos 14 dias (09:00 às 20:30, exceto domingos) e confirme online ou direto pelo WhatsApp.</p>
+          <h2>Marque seu Horário</h2>
+          <p>Escolha o serviço, o barbeiro, o dia e o horário desejado. A mensagem já vai montada certinha para o WhatsApp da barbearia.</p>
         </div>
 
-        <div id="backendNotice" class="notice-banner is-warn hidden" role="status"></div>
-
         <div class="booking-layout">
-          <!-- Passo 1 e 2: Serviço, Barbeiro, Dia e Horário -->
+          <!-- Passo 1: Serviço, Barbeiro, Dia e Horário -->
           <div class="panel">
-            <h3>1. Escolha serviço, barbeiro e horário</h3>
+            <h3>1. Escolha serviço, barbeiro, dia e horário</h3>
 
             <div class="form-grid form-grid-2" style="margin-bottom: 18px;">
               <div class="field">
@@ -145,134 +141,76 @@
             </div>
 
             <div class="field" style="margin-bottom: 10px;">
-              <label>Data (próximos 14 dias)</label>
+              <label>Dia (próximos 14 dias — domingos fechados)</label>
             </div>
             <div class="days-strip" id="daysStrip" role="radiogroup" aria-label="Escolha o dia"></div>
 
             <div class="field" style="margin-bottom: 10px;">
-              <label>Horários disponíveis <span id="selectedDateLabel" style="color: var(--gold);"></span></label>
+              <label>Horário <span id="selectedDateLabel" style="color: var(--text);"></span></label>
             </div>
             <div class="slots-grid" id="slotsGrid" role="radiogroup" aria-label="Escolha o horário"></div>
 
             <div class="slots-legend">
-              <span class="legend-item"><span class="legend-swatch"></span> Livre</span>
+              <span class="legend-item"><span class="legend-swatch"></span> Disponível</span>
               <span class="legend-item"><span class="legend-swatch selected"></span> Selecionado</span>
-              <span class="legend-item"><span class="legend-swatch busy"></span> Ocupado / Indisponível</span>
+              <span class="legend-item"><span class="legend-swatch busy"></span> Horário já passado</span>
             </div>
           </div>
 
-          <!-- Passo 3: Dados do Cliente -->
+          <!-- Passo 2: Dados + Prévia da Mensagem + Enviar WhatsApp -->
           <div class="panel">
-            <h3>2. Seus dados para reserva</h3>
+            <h3>2. Enviar para o WhatsApp</h3>
             <form id="bookingForm" novalidate>
-              <!-- Campo honeypot anti-bot -->
-              <div class="hp-field" aria-hidden="true">
-                <label for="hpWebsite">Não preencher</label>
-                <input type="text" id="hpWebsite" name="website" tabindex="-1" autocomplete="off">
-              </div>
-
               <div class="form-grid">
                 <div class="field">
-                  <label for="clientName">Seu nome completo *</label>
-                  <input type="text" id="clientName" name="clientName" placeholder="Ex.: Carlos Silva" minlength="2" maxlength="80" required autocomplete="name">
-                </div>
-
-                <div class="field">
-                  <label for="clientPhone">WhatsApp com DDD *</label>
-                  <input type="tel" id="clientPhone" name="clientPhone" placeholder="(51) 99999-9999" maxlength="16" required autocomplete="tel">
+                  <label for="clientName">Seu nome *</label>
+                  <input type="text" id="clientName" name="clientName" placeholder="Ex.: Lucas" minlength="2" maxlength="80" required autocomplete="name">
                 </div>
 
                 <div class="field">
                   <label for="clientNotes">Observação (opcional)</label>
-                  <textarea id="clientNotes" name="clientNotes" rows="3" maxlength="300" placeholder="Ex.: degradê na zero, barba alinhada..."></textarea>
+                  <textarea id="clientNotes" name="clientNotes" rows="2" maxlength="300" placeholder="Ex.: degradê na zero, barba alinhada..."></textarea>
                 </div>
               </div>
 
-              <div id="bookingFeedback" class="notice-banner hidden" role="alert" style="margin-top: 14px; margin-bottom: 0;"></div>
+              <!-- Prévia ao vivo da mensagem que vai para o WhatsApp -->
+              <div class="wa-preview-box" aria-live="polite">
+                <div class="wa-preview-title">Mensagem pronta para o WhatsApp</div>
+                <pre id="waPreviewText" class="wa-preview-text"></pre>
+              </div>
+
+              <div id="bookingFeedback" class="notice-banner hidden" role="alert" style="margin-top: 12px; margin-bottom: 0;"></div>
 
               <div class="booking-actions">
-                <button type="submit" class="btn btn-primary" id="btnConfirmOnline">
-                  Confirmar Agendamento Online
-                </button>
-                <button type="button" class="btn btn-whatsapp" id="btnBookWhatsapp">
-                  Agendar pelo WhatsApp
+                <button type="submit" class="btn btn-whatsapp" id="btnBookWhatsapp">
+                  Enviar Agendamento no WhatsApp
                 </button>
               </div>
 
-              <p class="lgpd-note">
-                Seus dados são usados exclusivamente para confirmar e lembrar seu horário na Mano Barbershop (LGPD).
-              </p>
+              <!-- Lembrete opcional na agenda do celular -->
+              <div id="reminderActions" class="reminder-strip hidden">
+                <span class="reminder-label">Quer salvar um lembrete desse horário no seu celular?</span>
+                <div class="calendar-actions">
+                  <a id="btnGoogleCal" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+                    Google Agenda
+                  </a>
+                  <button type="button" id="btnDownloadIcs" class="btn btn-ghost btn-sm">
+                    Salvar no Celular (.ics)
+                  </button>
+                </div>
+              </div>
             </form>
-
-            <!-- Comprovante de Agendamento + Lembretes .ics / Google Agenda -->
-            <div id="receiptBox" class="receipt-card hidden" aria-live="polite">
-              <div class="receipt-code" id="receiptCode"></div>
-              <h4 style="margin: 0 0 6px;">Agendamento Confirmado!</h4>
-              <p style="margin: 0; font-size: 0.88rem; color: var(--text-muted);">
-                Guarde o código acima e salve o lembrete na agenda do seu celular para ser avisado 1h e 30min antes.
-              </p>
-              <ul class="receipt-details" id="receiptDetails"></ul>
-              <div class="calendar-actions">
-                <a id="btnGoogleCal" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
-                  Adicionar ao Google Agenda
-                </a>
-                <button type="button" id="btnDownloadIcs" class="btn btn-outline btn-sm">
-                  Salvar no Celular (.ics)
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Meus Agendamentos -->
-    <section class="section" id="meus-agendamentos">
-      <div class="container">
-        <div class="section-head">
-          <h2>Meus Agendamentos</h2>
-          <p>Consulte sua reserva usando o código recebido e os 4 últimos dígitos do seu WhatsApp para baixar novamente o lembrete (.ics ou Google Agenda).</p>
-        </div>
-
-        <div class="panel" style="max-width: 680px;">
-          <form id="lookupForm" class="form-grid form-grid-2">
-            <div class="field">
-              <label for="lookupCode">Código da reserva</label>
-              <input type="text" id="lookupCode" placeholder="Ex.: MANO-4F9A2C" maxlength="20" required>
-            </div>
-            <div class="field">
-              <label for="lookupLast4">4 últimos dígitos do WhatsApp</label>
-              <input type="text" id="lookupLast4" placeholder="Ex.: 3015" maxlength="4" inputmode="numeric" required>
-            </div>
-            <div style="grid-column: 1 / -1;">
-              <button type="submit" class="btn btn-outline">Consultar Reserva</button>
-            </div>
-          </form>
-
-          <div id="lookupFeedback" class="notice-banner hidden" style="margin-top: 14px; margin-bottom: 0;"></div>
-
-          <div id="lookupResult" class="receipt-card hidden">
-            <div class="receipt-code" id="lookupResultCode"></div>
-            <ul class="receipt-details" id="lookupResultDetails"></ul>
-            <div class="calendar-actions">
-              <a id="lookupGoogleCal" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
-                Adicionar ao Google Agenda
-              </a>
-              <button type="button" id="lookupDownloadIcs" class="btn btn-outline btn-sm">
-                Salvar no Celular (.ics)
-              </button>
-            </div>
           </div>
         </div>
       </div>
     </section>
 
     <!-- O Espaço -->
-    <section class="section section-alt" id="espaco">
+    <section class="section" id="espaco">
       <div class="container">
         <div class="section-head">
           <h2>O Espaço Mano Barbershop</h2>
-          <p>Um ambiente pensado para você relaxar, trocar ideia e sair com o visual renovado.</p>
+          <p>Ambiente climatizado, acolhedor e familiar no centro de Esteio.</p>
         </div>
 
         <div class="space-grid">
@@ -324,7 +262,7 @@
     </section>
 
     <!-- Avaliações Reais do Google -->
-    <section class="section" id="avaliacoes">
+    <section class="section section-alt" id="avaliacoes">
       <div class="container">
         <div class="section-head">
           <h2>Avaliações Reais no Google</h2>
@@ -360,7 +298,7 @@
     </section>
 
     <!-- Localização & Horários -->
-    <section class="section section-alt" id="localizacao">
+    <section class="section" id="localizacao">
       <div class="container">
         <div class="section-head">
           <h2>Localização &amp; Horários</h2>
@@ -417,7 +355,7 @@
       <div class="footer-links">
         <a href="https://www.instagram.com/manobarber_oficial?cnvx=N3N4cDhud3hzbnQx" target="_blank" rel="noopener noreferrer">Instagram</a>
         <a href="https://maps.app.goo.gl/rQvK6eYVbVnEfx7bA?g_st=ac" target="_blank" rel="noopener noreferrer">Google Maps</a>
-        <a href="admin.html">Área Administrativa</a>
+        <a href="https://wa.me/5551985353015" target="_blank" rel="noopener noreferrer">WhatsApp</a>
       </div>
     </div>
   </footer>
@@ -426,10 +364,6 @@
     WhatsApp
   </a>
 
-  <!-- SDK oficial Supabase + Configuração opcional (config.js não versionado) -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="config.js" onerror="void 0"></script>
-  <script src="js/supabase-client.js"></script>
   <script src="js/ics.js"></script>
   <script src="js/app.js"></script>
 </body>
