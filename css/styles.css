@@ -1,24 +1,25 @@
 /* ==========================================================================
-   MANO BARBERSHOP — Identidade Visual baseada no @manobarber_oficial
-   Paleta: Preto fosco (#0D0D0D), Carvão (#161514), Madeira/Couro (#8C5A35),
-           Dourado metálico (#C9A24B), Branco quente (#F7F5F2)
+   MANO BARBERSHOP — Identidade Visual Real (@manobarber_oficial)
+   Paleta: Preto fosco (#0A0A0A), Grafite (#161616), Branco puro (#FFFFFF),
+           Prata/Cromado (#D4D4D8) e toque sutil de Madeira (#9A6B42)
    ========================================================================== */
 
 :root {
-  --bg: #0d0d0d;
-  --bg-elevated: #161514;
-  --bg-card: #1d1b19;
-  --bg-card-hover: #252220;
-  --wood: #8c5a35;
-  --wood-soft: rgba(140, 90, 53, 0.18);
-  --gold: #c9a24b;
-  --gold-hover: #ddb761;
-  --gold-soft: rgba(201, 162, 75, 0.14);
-  --text: #f7f5f2;
-  --text-muted: #b8b0a6;
-  --text-dim: #8a8278;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-gold: rgba(201, 162, 75, 0.28);
+  --bg: #0a0a0a;
+  --bg-elevated: #131313;
+  --bg-card: #191919;
+  --bg-card-hover: #212121;
+  --wood: #9a6b42;
+  --wood-soft: rgba(154, 107, 66, 0.14);
+  --gold: #ffffff;
+  --gold-hover: #e4e4e7;
+  --gold-soft: rgba(255, 255, 255, 0.08);
+  --chrome: #d4d4d8;
+  --text: #ffffff;
+  --text-muted: #b4b4b8;
+  --text-dim: #7c7c82;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-gold: rgba(255, 255, 255, 0.26);
   --ok: #2ecc71;
   --ok-soft: rgba(46, 204, 113, 0.14);
   --warn: #e6a23c;
@@ -27,7 +28,7 @@
   --danger-soft: rgba(224, 82, 82, 0.14);
   --radius: 14px;
   --radius-sm: 10px;
-  --shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
   --container: 1120px;
 }
 
@@ -148,28 +149,38 @@ textarea {
 
 .brand-text span {
   display: block;
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
-  color: var(--gold);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
 .nav-links {
   display: none;
   align-items: center;
-  gap: 24px;
-  font-size: 0.9rem;
+  gap: 20px;
+  font-size: 0.88rem;
   color: var(--text-muted);
 }
 
+.nav-links a {
+  white-space: nowrap;
+}
+
 .nav-links a:hover {
-  color: var(--gold);
+  color: var(--text);
 }
 
 .header-actions {
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-shrink: 0;
+}
+
+.header-actions .btn {
+  white-space: nowrap;
 }
 
 .menu-toggle {
@@ -278,8 +289,8 @@ textarea {
   position: relative;
   padding: 64px 0 56px;
   background:
-    radial-gradient(circle at 80% 10%, rgba(201, 162, 75, 0.12), transparent 45%),
-    radial-gradient(circle at 15% 80%, rgba(140, 90, 53, 0.14), transparent 50%),
+    radial-gradient(circle at 82% 12%, rgba(255, 255, 255, 0.06), transparent 44%),
+    radial-gradient(circle at 12% 85%, rgba(154, 107, 66, 0.1), transparent 48%),
     var(--bg);
   border-bottom: 1px solid var(--border);
 }
@@ -376,7 +387,7 @@ textarea {
 }
 
 .rating-pill .stars {
-  color: var(--gold);
+  color: #f5b942;
   letter-spacing: 1px;
 }
 
@@ -838,8 +849,8 @@ textarea {
 .space-photo-slot {
   height: 150px;
   background:
-    linear-gradient(135deg, rgba(140, 90, 53, 0.25), rgba(13, 13, 13, 0.9)),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.02) 0 12px, transparent 12px 24px);
+    linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(10, 10, 10, 0.96)),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 12px, transparent 12px 24px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -892,7 +903,7 @@ textarea {
 }
 
 .review-stars {
-  color: var(--gold);
+  color: #f5b942;
   letter-spacing: 2px;
   font-size: 0.95rem;
 }
