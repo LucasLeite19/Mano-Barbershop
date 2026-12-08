@@ -132,16 +132,21 @@ textarea {
 }
 
 .brand-emblem {
-  width: 44px;
-  height: 44px;
+  width: 46px;
+  height: 46px;
   border-radius: 50%;
   background: #000;
-  border: 2px solid var(--text);
-  box-shadow: inset 0 0 0 2px #000, inset 0 0 0 3px rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.28);
   display: grid;
   place-items: center;
   flex-shrink: 0;
   overflow: hidden;
+}
+
+.brand-emblem img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .brand-emblem svg {
@@ -261,12 +266,14 @@ textarea {
 }
 
 .btn-whatsapp {
-  background: #1f8a4c;
-  color: #ffffff;
+  background: #ffffff;
+  color: #0a0a0a;
+  border-color: #ffffff;
 }
 
 .btn-whatsapp:hover:not(:disabled) {
-  background: #24a058;
+  background: #e4e4e7;
+  border-color: #e4e4e7;
 }
 
 .btn-outline {
@@ -302,7 +309,7 @@ textarea {
   padding: 64px 0 56px;
   background:
     radial-gradient(circle at 82% 12%, rgba(255, 255, 255, 0.06), transparent 44%),
-    radial-gradient(circle at 12% 85%, rgba(154, 107, 66, 0.1), transparent 48%),
+    radial-gradient(circle at 12% 85%, rgba(255, 255, 255, 0.03), transparent 48%),
     var(--bg);
   border-bottom: 1px solid var(--border);
 }
@@ -399,7 +406,7 @@ textarea {
 }
 
 .rating-pill .stars {
-  color: #f5b942;
+  color: #ffffff;
   letter-spacing: 1px;
 }
 
@@ -418,18 +425,22 @@ textarea {
 }
 
 .hero-card-badge {
-  width: 92px;
-  height: 92px;
+  width: 112px;
+  height: 112px;
   margin: 0 auto 18px;
   border-radius: 50%;
   background: #000;
-  border: 3px solid var(--text);
-  box-shadow: inset 0 0 0 3px #000, inset 0 0 0 5px rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  overflow: hidden;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  text-align: center;
+}
+
+.hero-card-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .hero-card-badge span {
@@ -705,8 +716,8 @@ textarea {
 }
 
 .day-status.free {
-  background: var(--ok-soft);
-  color: #baf5d0;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e4e4e7;
 }
 
 .day-status.few {
@@ -807,8 +818,8 @@ textarea {
   margin-top: 16px;
   padding: 14px 16px;
   border-radius: var(--radius-sm);
-  border: 1px solid rgba(31, 138, 76, 0.45);
-  background: rgba(31, 138, 76, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.04);
 }
 
 .wa-preview-title {
@@ -816,7 +827,7 @@ textarea {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #7ee2a8;
+  color: #ffffff;
   margin-bottom: 8px;
 }
 
@@ -1064,7 +1075,7 @@ textarea {
 }
 
 .review-stars {
-  color: #f5b942;
+  color: #ffffff;
   letter-spacing: 2px;
   font-size: 0.95rem;
 }
@@ -1186,15 +1197,16 @@ textarea {
   gap: 8px;
   padding: 12px 18px;
   border-radius: 999px;
-  background: #1f8a4c;
-  color: #fff;
-  font-weight: 600;
+  background: #ffffff;
+  color: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  font-weight: 700;
   font-size: 0.9rem;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
 }
 
 .whatsapp-float:hover {
-  background: #24a058;
+  background: #e4e4e7;
 }
 
 .hidden {
