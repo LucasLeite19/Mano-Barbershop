@@ -130,8 +130,8 @@
 /* KPI Cards */
 .kpi-grid {
   display: grid;
-  gap: 14px;
-  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 165px), 1fr));
   margin-bottom: 22px;
 }
 
@@ -190,7 +190,7 @@
 .filters-bar {
   display: grid;
   gap: 10px;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr));
   margin-bottom: 16px;
 }
 
@@ -321,6 +321,40 @@
   background: var(--danger-soft);
   border-color: rgba(224, 82, 82, 0.5);
   color: #f8bcbc;
+}
+
+@media (max-width: 640px) {
+  .admin-topbar-inner {
+    flex-wrap: wrap;
+    padding: 10px 0;
+  }
+  #adminUserLabel {
+    display: none;
+  }
+  .tabs-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+  }
+  .tab-btn {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .period-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .period-btn {
+    flex: 1;
+    text-align: center;
+  }
+  .breakdown-row {
+    grid-template-columns: 1fr auto;
+  }
+  .modal-card {
+    padding: 18px 16px;
+  }
 }
 
 @media (min-width: 860px) {
