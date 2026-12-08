@@ -1006,14 +1006,53 @@ textarea {
   color: var(--text-muted);
 }
 
-/* ---------- Reviews ---------- */
-.reviews-grid {
-  display: grid;
+/* ---------- Reviews Carousel ---------- */
+.reviews-head-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
   gap: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+}
+
+.carousel-controls {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.carousel-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border-gold);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.16s ease, border-color 0.16s ease;
+}
+
+.carousel-btn:hover {
+  background: var(--gold-soft);
+  border-color: var(--text);
+}
+
+.reviews-carousel {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  padding-bottom: 8px;
+  scrollbar-width: thin;
 }
 
 .review-card {
+  flex: 0 0 min(86%, 350px);
+  scroll-snap-align: start;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -1036,10 +1075,21 @@ textarea {
   font-size: 0.94rem;
 }
 
+.review-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .review-author {
   font-weight: 600;
   font-size: 0.9rem;
   color: var(--text);
+}
+
+.review-date {
+  font-size: 0.78rem;
+  color: var(--text-dim);
 }
 
 /* ---------- Location & Hours ---------- */

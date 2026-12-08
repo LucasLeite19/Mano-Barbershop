@@ -228,13 +228,13 @@
           </article>
 
           <article class="space-card">
-            <div class="space-photo-slot" data-asset="assets/sinuca.jpg">
+            <div class="space-photo-slot" data-asset="assets/espera.jpg">
               <strong>Espaço para foto real</strong>
-              <span>assets/sinuca.jpg</span>
+              <span>assets/espera.jpg</span>
             </div>
             <div class="space-card-body">
-              <h3>Mesa de Sinuca</h3>
-              <p>Chegue mais cedo, desafie os amigos e aproveite a espera com descontração.</p>
+              <h3>Área de Espera, Café &amp; Música Boa</h3>
+              <p>Sente-se confortável, tome um café e curta uma música boa enquanto aguarda seu atendimento.</p>
             </div>
           </article>
 
@@ -307,7 +307,7 @@
             <a href="https://www.instagram.com/manobarber_oficial?cnvx=N3N4cDhud3hzbnQx" target="_blank" rel="noopener noreferrer" class="insta-card">
               <div class="space-photo-slot insta-photo-slot" data-asset="assets/insta-3.jpg">
                 <strong>@manobarber_oficial</strong>
-                <span>Ver bar &amp; sinuca</span>
+                <span>Ver café &amp; drinks</span>
               </div>
             </a>
             <a href="https://www.instagram.com/manobarber_oficial?cnvx=N3N4cDhud3hzbnQx" target="_blank" rel="noopener noreferrer" class="insta-card">
@@ -324,18 +324,27 @@
     <!-- Avaliações Reais do Google -->
     <section class="section" id="avaliacoes">
       <div class="container">
-        <div class="section-head">
-          <h2>Avaliações Reais no Google</h2>
-          <p>Nota máxima <strong>5.0 estrelas</strong> baseada em <strong>350 avaliações</strong> de clientes em Esteio e região.</p>
+        <div class="section-head reviews-head-row">
+          <div>
+            <h2>Avaliações Reais no Google</h2>
+            <p id="reviewsSubtitle">Nota máxima <strong>5.0 estrelas</strong> baseada em <strong>350 avaliações</strong> de clientes em Esteio e região.</p>
+          </div>
+          <div class="carousel-controls" aria-label="Navegar avaliações">
+            <button type="button" class="carousel-btn" id="reviewsPrev" aria-label="Avaliação anterior">‹</button>
+            <button type="button" class="carousel-btn" id="reviewsNext" aria-label="Próxima avaliação">›</button>
+          </div>
         </div>
 
-        <div class="reviews-grid">
+        <div class="reviews-carousel" id="reviewsTrack" tabindex="0" aria-label="Carrossel de avaliações reais do Google">
           <article class="review-card">
             <div class="review-stars" aria-label="5 estrelas">★★★★★</div>
             <blockquote>
               “Melhor barbearia da região! Profissional extremamente competente, pontual e detalhista. Sou cliente fiel e recomendo muito.”
             </blockquote>
-            <div class="review-author">Douglas Bloedow</div>
+            <div class="review-footer">
+              <div class="review-author">Douglas Bloedow</div>
+              <div class="review-date">Avaliação verificada · Google</div>
+            </div>
           </article>
 
           <article class="review-card">
@@ -343,7 +352,10 @@
             <blockquote>
               “Fantástico! Lugar top! Ambiente agradável e descontraído, se você procura um lugar para ser muito bem atendido e dar boas risadas, é aqui!”
             </blockquote>
-            <div class="review-author">Alan Brock</div>
+            <div class="review-footer">
+              <div class="review-author">Alan Brock</div>
+              <div class="review-date">Avaliação verificada · Google</div>
+            </div>
           </article>
 
           <article class="review-card">
@@ -351,7 +363,10 @@
             <blockquote>
               “Excelente atendimento, ambiente de primeira na região, super recomendo.”
             </blockquote>
-            <div class="review-author">Maico Macedo Oliveira</div>
+            <div class="review-footer">
+              <div class="review-author">Maico Macedo Oliveira</div>
+              <div class="review-date">Avaliação verificada · Google</div>
+            </div>
           </article>
         </div>
       </div>

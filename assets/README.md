@@ -5,7 +5,7 @@ Para substituir os blocos visuais pelas fotos reais do **Mano Barbershop** (`@ma
 - `logo.png` — Logo oficial circular da Mano Barber Shop
 - `fachada.jpg` — Foto da fachada na Rua Caxias, 54
 - `interior.jpg` — Cadeiras de barbeiro, parede de madeira e quadros
-- `sinuca.jpg` — Mesa de sinuca e área de convivência
+- `espera.jpg` — Área de espera com café e música boa
 - `bar.jpg` — Bar / bebidas geladas
 - `tattoo.jpg` — Estúdio de tattoo parceiro
 

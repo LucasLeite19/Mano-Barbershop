@@ -459,6 +459,79 @@
     }
   }
 
+  // ---------- Avaliações Reais do Google via Serverless (/api/reviews) + Carrossel ----------
+  async function loadGoogleReviews() {
+    try {
+      const res = await fetch("/api/reviews", { headers: { Accept: "application/json" } });
+      if (!res.ok) return;
+      const data = await res.json();
+      if (!data || !data.configured || data.unavailable) return;
+
+      if (data.rating != null && data.user_rating_count != null) {
+        const sub = document.getElementById("reviewsSubtitle");
+        if (sub) {
+          sub.textContent = `Nota ${Number(data.rating).toFixed(1)} estrelas baseada em ${Number(data.user_rating_count).toLocaleString("pt-BR")} avaliações reais no Google.`;
+        }
+      }
+
+      if (Array.isArray(data.reviews) && data.reviews.length > 0) {
+        const track = document.getElementById("reviewsTrack");
+        clearEl(track);
+
+        data.reviews.forEach((rev) => {
+          const card = document.createElement("article");
+          card.className = "review-card";
+
+          const stars = document.createElement("div");
+          stars.className = "review-stars";
+          const count = Math.min(5, Math.max(1, Number(rev.rating) || 5));
+          stars.setAttribute("aria-label", `${count} estrelas`);
+          stars.textContent = "★".repeat(count) + "☆".repeat(5 - count);
+
+          const quote = document.createElement("blockquote");
+          quote.textContent = `“${rev.text}”`;
+
+          const footer = document.createElement("div");
+          footer.className = "review-footer";
+
+          const author = document.createElement("div");
+          author.className = "review-author";
+          author.textContent = rev.author_name;
+
+          const dateEl = document.createElement("div");
+          dateEl.className = "review-date";
+          const dateParts = [rev.relative_time, rev.publish_date].filter(Boolean);
+          dateEl.textContent = dateParts.length > 0 ? dateParts.join(" · ") : "Avaliação verificada · Google";
+
+          footer.append(author, dateEl);
+          card.append(stars, quote, footer);
+          track.appendChild(card);
+        });
+      }
+    } catch {
+      // Mantém as 3 avaliações reais verificadas caso o endpoint ainda não esteja configurado
+    }
+  }
+
+  function initReviewsCarousel() {
+    const track = document.getElementById("reviewsTrack");
+    const prev = document.getElementById("reviewsPrev");
+    const next = document.getElementById("reviewsNext");
+    if (!track || !prev || !next) return;
+
+    const getStep = () => {
+      const card = track.querySelector(".review-card");
+      return card ? card.getBoundingClientRect().width + 16 : 340;
+    };
+
+    prev.addEventListener("click", () => {
+      track.scrollBy({ left: -getStep(), behavior: "smooth" });
+    });
+    next.addEventListener("click", () => {
+      track.scrollBy({ left: getStep(), behavior: "smooth" });
+    });
+  }
+
   // ---------- Carregamento automático de fotos reais em assets/ ----------
   function hydrateRealPhotos() {
     document.querySelectorAll(".space-photo-slot[data-asset]").forEach((slot) => {
@@ -514,6 +587,8 @@
     updateWhatsappPreview();
     hydrateRealPhotos();
     loadInstagramFeed();
+    initReviewsCarousel();
+    loadGoogleReviews();
   }
 
   document.addEventListener("DOMContentLoaded", init);
