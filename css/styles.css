@@ -1002,13 +1002,16 @@ textarea {
 }
 
 /* ---------- Responsive ---------- */
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
   .nav-links {
     display: flex;
   }
   .menu-toggle {
     display: none;
   }
+}
+
+@media (min-width: 768px) {
   .hero-grid {
     grid-template-columns: 1.25fr 0.9fr;
   }
