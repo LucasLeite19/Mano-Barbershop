@@ -183,7 +183,7 @@
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "btn btn-outline btn-sm";
-      btn.textContent = "Agendar este";
+      btn.textContent = "Tenho interesse";
       btn.addEventListener("click", () => {
         const barberSelect = document.getElementById("barberSelect");
         if (srv.category === "tattoo") {
@@ -340,11 +340,11 @@
     const notes = document.getElementById("clientNotes").value.trim();
 
     return [
-      "Olá! Gostaria de agendar um horário na Mano Barbershop:",
-      `• Serviço: ${srv.name}`,
+      "Olá! Tenho interesse neste horário na Mano Barbershop — poderia verificar se está disponível?",
       `• Profissional: ${barber}`,
+      `• Serviço: ${srv.name}`,
       `• Dia: ${formatDayFull(state.selectedDate)}`,
-      `• Horário: ${state.selectedTime || "A combinar"}`,
+      `• Horário de interesse: ${state.selectedTime || "A combinar"}`,
       name ? `• Nome: ${name}` : "• Nome: (preencha acima)",
       notes ? `• Observação: ${notes}` : null
     ]
@@ -389,7 +389,7 @@
     const msg = buildWhatsappMessage();
     const url = `https://wa.me/${SHOP_WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
     window.open(url, "_blank", "noopener,noreferrer");
-    setNotice(feedback, "WhatsApp aberto com os dados do seu horário! Após a confirmação da barbearia, salve o lembrete abaixo.", "is-ok");
+    setNotice(feedback, "WhatsApp aberto! A equipe vai verificar a disponibilidade e confirmar com você por lá.", "is-ok");
     document.getElementById("reminderActions").classList.remove("hidden");
   }
 
