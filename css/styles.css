@@ -1114,6 +1114,18 @@ textarea {
   display: block;
 }
 
+/* Bloco Tire suas Dúvidas no WhatsApp */
+.faq-wa-panel {
+  border-color: var(--border-gold);
+  background: linear-gradient(150deg, var(--bg-card) 0%, #121212 100%);
+}
+
+.faq-quick-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .hours-table {
   width: 100%;
   border-collapse: collapse;

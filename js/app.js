@@ -585,6 +585,22 @@
     renderSlots();
     updateNextAvailableText();
     updateWhatsappPreview();
+    const copyBtn = document.getElementById("btnCopyAddress");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", async () => {
+        const addr = "Rua Caxias, 54 — Centro, Esteio – RS, CEP 93260-050";
+        try {
+          await navigator.clipboard.writeText(addr);
+          copyBtn.textContent = "Endereço copiado!";
+          setTimeout(() => {
+            copyBtn.textContent = "Copiar Endereço";
+          }, 2200);
+        } catch {
+          copyBtn.textContent = addr;
+        }
+      });
+    }
+
     hydrateRealPhotos();
     loadInstagramFeed();
     initReviewsCarousel();
