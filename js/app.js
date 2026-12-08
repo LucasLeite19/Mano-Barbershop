@@ -19,12 +19,24 @@
 
   // Catálogo base — valores definidos como null ("A consultar") para não inventar preços
   const SERVICES = [
-    { id: "corte-masculino", name: "Corte Masculino", description: "Corte tradicional ou degradê com acabamento na navalha.", duration_minutes: 40, price: null },
-    { id: "barba-completa", name: "Barba Completa na Navalha", description: "Modelagem, toalha quente e acabamento na navalha.", duration_minutes: 30, price: null },
-    { id: "combo-corte-barba", name: "Combo Corte + Barba", description: "Corte masculino completo + barba na navalha.", duration_minutes: 60, price: null },
-    { id: "corte-infantil", name: "Corte Infantil", description: "Atendimento paciente e cuidadoso para crianças.", duration_minutes: 30, price: null },
-    { id: "pezinho-sobrancelha", name: "Pezinho & Sobrancelha", description: "Acabamento de contorno e design de sobrancelha na navalha.", duration_minutes: 20, price: null },
-    { id: "pigmentacao-luzes", name: "Pigmentação / Luzes", description: "Realce de contornos ou luzes sob medida.", duration_minutes: 60, price: null }
+    { id: "corte-masculino", name: "Corte Masculino", description: "Corte tradicional ou degradê com acabamento na navalha.", duration_minutes: 40, price: null, category: "barber" },
+    { id: "barba-completa", name: "Barba Completa na Navalha", description: "Modelagem, toalha quente e acabamento na navalha.", duration_minutes: 30, price: null, category: "barber" },
+    { id: "combo-corte-barba", name: "Combo Corte + Barba", description: "Corte masculino completo + barba na navalha.", duration_minutes: 60, price: null, category: "barber" },
+    { id: "corte-infantil", name: "Corte Infantil", description: "Atendimento paciente e cuidadoso para crianças.", duration_minutes: 30, price: null, category: "barber" },
+    { id: "pezinho-sobrancelha", name: "Pezinho & Sobrancelha", description: "Acabamento de contorno e design de sobrancelha na navalha.", duration_minutes: 20, price: null, category: "barber" },
+    { id: "pigmentacao-luzes", name: "Pigmentação / Luzes", description: "Realce de contornos ou luzes sob medida.", duration_minutes: 60, price: null, category: "barber" },
+    { id: "tatuagem", name: "Tatuagem (Orçamento / Sessão)", description: "Atendimento no estúdio parceiro com o tatuador Fernando Martins.", duration_minutes: 60, price: null, category: "tattoo" }
+  ];
+
+  const BARBER_PROFESSIONALS = [
+    "Ederson Mirapalhete (Mano)",
+    "Handerson",
+    "Luis Rosales",
+    "Sem preferência"
+  ];
+
+  const TATTOO_PROFESSIONALS = [
+    "Fernando Martins (Tatuador)"
   ];
 
   const WEEKDAYS_SHORT = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
@@ -189,6 +201,7 @@
       btn.textContent = "Agendar este";
       btn.addEventListener("click", () => {
         select.value = srv.id;
+        syncProfessionalsForService();
         updateWhatsappPreview();
         document.getElementById("agendar").scrollIntoView({ behavior: "smooth" });
       });
@@ -310,6 +323,25 @@
     return SERVICES.find((s) => s.id === id) || SERVICES[0];
   }
 
+  function syncProfessionalsForService() {
+    const srv = getSelectedService();
+    const select = document.getElementById("barberSelect");
+    const list = srv.category === "tattoo" ? TATTOO_PROFESSIONALS : BARBER_PROFESSIONALS;
+    const prev = select.value;
+
+    clearEl(select);
+    list.forEach((name) => {
+      const opt = document.createElement("option");
+      opt.value = name;
+      opt.textContent = name;
+      select.appendChild(opt);
+    });
+
+    if (list.includes(prev)) {
+      select.value = prev;
+    }
+  }
+
   function buildWhatsappMessage() {
     const srv = getSelectedService();
     const barber = document.getElementById("barberSelect").value;
@@ -405,7 +437,12 @@
       });
     });
 
-    ["serviceSelect", "barberSelect", "clientName", "clientNotes"].forEach((id) => {
+    document.getElementById("serviceSelect").addEventListener("change", () => {
+      syncProfessionalsForService();
+      updateWhatsappPreview();
+    });
+
+    ["barberSelect", "clientName", "clientNotes"].forEach((id) => {
       const el = document.getElementById(id);
       el.addEventListener("change", updateWhatsappPreview);
       el.addEventListener("input", updateWhatsappPreview);
@@ -416,6 +453,7 @@
     updateOpenStatus();
     setInterval(updateOpenStatus, 60000);
     renderServices();
+    syncProfessionalsForService();
     renderDays();
     renderSlots();
     updateNextAvailableText();

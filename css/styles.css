@@ -843,6 +843,40 @@ textarea {
   color: var(--text-muted);
 }
 
+/* Seção Instagram */
+.insta-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.insta-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+}
+
+.insta-card {
+  display: block;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  transition: border-color 0.18s ease, transform 0.16s ease;
+}
+
+.insta-card:hover {
+  border-color: var(--border-gold);
+  transform: translateY(-2px);
+}
+
+.insta-photo-slot {
+  height: 190px;
+  border-bottom: 0;
+}
+
 /* Receipt & Lookup */
 .receipt-card {
   margin-top: 20px;

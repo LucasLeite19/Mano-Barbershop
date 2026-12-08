@@ -155,7 +155,7 @@
     // Divisão por Barbeiro
     const barberBox = document.getElementById("barberBreakdown");
     clearEl(barberBox);
-    const barbers = ["Ederson Mirapalhete", "Equipe Mano Barbershop", "Sem preferência"];
+    const barbers = ["Ederson Mirapalhete (Mano)", "Handerson", "Luis Rosales", "Sem preferência"];
     barbers.forEach((bName) => {
       const items = served.filter((a) => a.barber_name === bName);
       const total = items.reduce((s, a) => s + Number(a.final_price || 0), 0);

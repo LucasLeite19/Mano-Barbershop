@@ -101,7 +101,7 @@ create table if not exists public.appointments (
   notes text check (notes is null or char_length(notes) <= 300),
   service_id text references public.services(id) on update cascade,
   service_name text not null,
-  barber_name text not null check (barber_name in ('Ederson Mirapalhete', 'Equipe Mano Barbershop', 'Sem preferência')),
+  barber_name text not null check (barber_name in ('Ederson Mirapalhete (Mano)', 'Handerson', 'Luis Rosales', 'Sem preferência')),
   booking_date date not null,
   booking_time text not null check (booking_time ~ '^(09|1[0-9]|20):(00|30)$'),
   status text not null default 'pendente' check (status in ('pendente', 'finalizado', 'cancelado', 'falta')),
@@ -140,7 +140,7 @@ create policy "Admins full access appointments"
 -- ----------------------------------------------------------------------------
 create table if not exists public.blocked_slots (
   id uuid primary key default gen_random_uuid(),
-  barber_name text not null check (barber_name in ('Ederson Mirapalhete', 'Equipe Mano Barbershop', 'Todos')),
+  barber_name text not null check (barber_name in ('Ederson Mirapalhete (Mano)', 'Handerson', 'Luis Rosales', 'Todos')),
   block_date date not null,
   block_time text not null check (block_time ~ '^(09|1[0-9]|20):(00|30)$'),
   reason text,
