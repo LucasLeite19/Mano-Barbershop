@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <title>Painel Administrativo — Mano Barbershop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+  <header class="admin-topbar">
+    <div class="container admin-topbar-inner">
+      <a href="index.html" class="brand">
+        <div class="brand-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="6" cy="6" r="3"></circle>
+            <circle cx="6" cy="18" r="3"></circle>
+            <line x1="20" y1="4" x2="8.12" y2="15.88"></line>
+            <line x1="14.47" y1="14.48" x2="20" y2="20"></line>
+            <line x1="8.12" y1="8.12" x2="12" y2="12"></line>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <strong>Mano Barbershop</strong>
+          <span>Painel Interno Seguro</span>
+        </div>
+      </a>
+
+      <div class="admin-user-bar">
+        <span id="adminUserLabel"></span>
+        <a href="index.html" class="btn btn-ghost btn-sm">Ver Site</a>
+        <button type="button" id="btnLogout" class="btn btn-outline btn-sm hidden">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Tela de Login (Supabase Auth) -->
+  <section id="loginSection" class="login-shell">
+    <div class="login-card">
+      <h1>Acesso Restrito</h1>
+      <p>Entre com o e-mail e a senha de administrador cadastrados no Supabase Auth.</p>
+
+      <div id="adminConfigNotice" class="notice-banner is-warn hidden" role="status"></div>
+
+      <form id="loginForm" class="form-grid" novalidate>
+        <div class="field">
+          <label for="loginEmail">E-mail do administrador</label>
+          <input type="email" id="loginEmail" required autocomplete="username" placeholder="admin@manobarbershop.com.br">
+        </div>
+        <div class="field">
+          <label for="loginPassword">Senha</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password" placeholder="••••••••">
+        </div>
+        <div id="loginFeedback" class="notice-banner hidden" role="alert" style="margin: 0;"></div>
+        <button type="submit" id="btnLogin" class="btn btn-primary">Entrar no Painel</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Painel Autenticado -->
+  <main id="dashboardSection" class="admin-main hidden">
+    <div class="container">
+      <div class="admin-toolbar">
+        <div class="period-group" role="group" aria-label="Filtro de período">
+          <button type="button" class="period-btn is-active" data-period="today">Hoje</button>
+          <button type="button" class="period-btn" data-period="month">Este Mês</button>
+          <button type="button" class="period-btn" data-period="all">Tudo</button>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button type="button" id="btnOpenManualModal" class="btn btn-primary btn-sm">+ Novo Atendimento / Encaixe</button>
+          <button type="button" id="btnExportCsv" class="btn btn-outline btn-sm">Exportar CSV</button>
+          <button type="button" id="btnRefresh" class="btn btn-ghost btn-sm">Atualizar</button>
+        </div>
+      </div>
+
+      <div id="adminGlobalFeedback" class="notice-banner hidden" role="status"></div>
+
+      <!-- Abas -->
+      <div class="tabs-bar" role="tablist">
+        <button type="button" class="tab-btn is-active" data-tab="overview">Caixa &amp; Atendimentos</button>
+        <button type="button" class="tab-btn" data-tab="blocks">Bloqueio de Horários</button>
+        <button type="button" class="tab-btn" data-tab="clients">Base de Clientes</button>
+        <button type="button" class="tab-btn" data-tab="services">Serviços &amp; Valores</button>
+      </div>
+
+      <!-- Aba 1: Indicadores, Pagamentos e Atendimentos -->
+      <section id="tab-overview">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Clientes Atendidos</div>
+            <div class="kpi-value" id="kpiServed">0</div>
+            <div class="kpi-sub" id="kpiTicket">Ticket médio: R$ 0,00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Faturamento Recebido</div>
+            <div class="kpi-value" id="kpiRevenue">R$ 0,00</div>
+            <div class="kpi-sub">Somente finalizados</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Agendamentos Pendentes</div>
+            <div class="kpi-value" id="kpiPendingCount">0</div>
+            <div class="kpi-sub" id="kpiPendingValue">Previsto: R$ 0,00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Faltas / Cancelamentos</div>
+            <div class="kpi-value" id="kpiCancelled">0</div>
+            <div class="kpi-sub">No período selecionado</div>
+          </div>
+        </div>
+
+        <div class="summary-2col">
+          <div class="panel">
+            <h3>Formas de Pagamento</h3>
+            <div class="breakdown-list" id="paymentBreakdown"></div>
+          </div>
+          <div class="panel">
+            <h3>Desempenho por Barbeiro</h3>
+            <div class="breakdown-list" id="barberBreakdown"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Gestão de Atendimentos e Caixa</h3>
+          <div class="filters-bar">
+            <div class="field">
+              <label for="filterSearch">Buscar (nome, WhatsApp ou código)</label>
+              <input type="search" id="filterSearch" placeholder="Ex.: Carlos ou MANO-...">
+            </div>
+            <div class="field">
+              <label for="filterStatus">Status</label>
+              <select id="filterStatus">
+                <option value="all">Todos</option>
+                <option value="pendente">Pendente</option>
+                <option value="finalizado">Finalizado</option>
+                <option value="cancelado">Cancelado</option>
+                <option value="falta">Falta</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filterPayment">Pagamento</label>
+              <select id="filterPayment">
+                <option value="all">Todos</option>
+                <option value="Pix">Pix</option>
+                <option value="Dinheiro">Dinheiro</option>
+                <option value="Cartão Débito">Cartão Débito</option>
+                <option value="Cartão Crédito">Cartão Crédito</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="filterBarber">Barbeiro</label>
+              <select id="filterBarber">
+                <option value="all">Todos</option>
+                <option value="Ederson Mirapalhete">Ederson Mirapalhete</option>
+                <option value="Equipe Mano Barbershop">Equipe Mano Barbershop</option>
+                <option value="Sem preferência">Sem preferência</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Data / Hora</th>
+                  <th>Cliente</th>
+                  <th>Serviço / Barbeiro</th>
+                  <th>Valor</th>
+                  <th>Status / Pgto</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="appointmentsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aba 2: Bloqueio / Liberação de Horários -->
+      <section id="tab-blocks" class="hidden">
+        <div class="panel">
+          <h3>Bloquear ou Liberar Horários no Site Público</h3>
+          <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.9rem;">
+            Clique em qualquer horário abaixo para bloquear (vermelho) ou liberar imediatamente na agenda online.
+          </p>
+          <div class="form-grid form-grid-2" style="max-width: 520px; margin-bottom: 18px;">
+            <div class="field">
+              <label for="blockDate">Data</label>
+              <input type="date" id="blockDate">
+            </div>
+            <div class="field">
+              <label for="blockBarber">Barbeiro</label>
+              <select id="blockBarber">
+                <option value="Ederson Mirapalhete">Ederson Mirapalhete</option>
+                <option value="Equipe Mano Barbershop">Equipe Mano Barbershop</option>
+                <option value="Todos">Todos (Barbearia inteira)</option>
+              </select>
+            </div>
+          </div>
+          <div class="slots-grid" id="adminBlockSlotsGrid"></div>
+        </div>
+      </section>
+
+      <!-- Aba 3: Base de Clientes -->
+      <section id="tab-clients" class="hidden">
+        <div class="panel">
+          <h3>Base de Clientes (Automática)</h3>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>WhatsApp</th>
+                  <th>Visitas</th>
+                  <th>Última Data</th>
+                  <th>Total Gasto</th>
+                  <th>Contato</th>
+                </tr>
+              </thead>
+              <tbody id="clientsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aba 4: Serviços & Valores -->
+      <section id="tab-services" class="hidden">
+        <div class="panel">
+          <h3>Catálogo de Serviços e Valores Reais</h3>
+          <p style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.9rem;">
+            Atualize os preços e durações reais exibidos na Landing Page pública.
+          </p>
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Serviço</th>
+                  <th>Duração (min)</th>
+                  <th>Valor (R$)</th>
+                  <th>Ativo</th>
+                  <th>Salvar</th>
+                </tr>
+              </thead>
+              <tbody id="servicesAdminTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal: Finalizar / Dar Baixa -->
+  <div id="finalizeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="finalizeModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="finalizeModalTitle">Finalizar Atendimento / Dar Baixa</h3>
+        <button type="button" class="modal-close" data-close-modal="finalizeModal" aria-label="Fechar">✕</button>
+      </div>
+      <form id="finalizeForm" class="form-grid">
+        <input type="hidden" id="finalizeId">
+        <p id="finalizeSummary" style="margin: 0; font-size: 0.9rem; color: var(--text-muted);"></p>
+        <div class="field">
+          <label for="finalizePayment">Forma de pagamento *</label>
+          <select id="finalizePayment" required>
+            <option value="Pix">Pix</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Cartão Débito">Cartão Débito</option>
+            <option value="Cartão Crédito">Cartão Crédito</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="finalizePrice">Valor final cobrado (R$) — ajuste para somar bebida/produto</label>
+          <input type="number" id="finalizePrice" min="0" step="0.50" required>
+        </div>
+        <button type="submit" class="btn btn-primary">Confirmar Recebimento</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Novo Atendimento / Encaixe Manual -->
+  <div id="manualModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="manualModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="manualModalTitle">Novo Atendimento / Encaixe Manual</h3>
+        <button type="button" class="modal-close" data-close-modal="manualModal" aria-label="Fechar">✕</button>
+      </div>
+      <form id="manualForm" class="form-grid">
+        <div class="field">
+          <label for="manualName">Nome do cliente *</label>
+          <input type="text" id="manualName" required maxlength="80">
+        </div>
+        <div class="field">
+          <label for="manualPhone">WhatsApp com DDD *</label>
+          <input type="tel" id="manualPhone" required maxlength="16" placeholder="51999999999">
+        </div>
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label for="manualService">Serviço *</label>
+            <select id="manualService" required></select>
+          </div>
+          <div class="field">
+            <label for="manualBarber">Barbeiro *</label>
+            <select id="manualBarber" required>
+              <option value="Ederson Mirapalhete">Ederson Mirapalhete</option>
+              <option value="Equipe Mano Barbershop">Equipe Mano Barbershop</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label for="manualDate">Data *</label>
+            <input type="date" id="manualDate" required>
+          </div>
+          <div class="field">
+            <label for="manualTime">Horário *</label>
+            <select id="manualTime" required></select>
+          </div>
+        </div>
+        <div class="form-grid form-grid-2">
+          <div class="field">
+            <label for="manualPrice">Valor (R$) *</label>
+            <input type="number" id="manualPrice" min="0" step="0.50" required>
+          </div>
+          <div class="field">
+            <label for="manualStatus">Status inicial</label>
+            <select id="manualStatus">
+              <option value="pendente">Pendente (agendado)</option>
+              <option value="finalizado">Já finalizado (dar baixa)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field hidden" id="manualPaymentWrap">
+          <label for="manualPayment">Forma de pagamento</label>
+          <select id="manualPayment">
+            <option value="Pix">Pix</option>
+            <option value="Dinheiro">Dinheiro</option>
+            <option value="Cartão Débito">Cartão Débito</option>
+            <option value="Cartão Crédito">Cartão Crédito</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="manualNotes">Observação</label>
+          <input type="text" id="manualNotes" maxlength="300" placeholder="Opcional">
+        </div>
+        <button type="submit" class="btn btn-primary">Salvar Atendimento</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js" onerror="void 0"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

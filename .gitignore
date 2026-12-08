@@ -1,0 +1,30 @@
+# Variáveis de ambiente e credenciais locais (NUNCA subir para o Git)
+.env
+.env.*
+!.env.example
+config.js
+config.local.js
+secrets/
+*.pem
+*.key
+
+# Backups e exportações com dados de clientes (LGPD)
+*.csv
+*.xlsx
+*.bak
+*.sql.local
+backups/
+
+# Dependências e builds
+node_modules/
+dist/
+.vercel/
+.netlify/
+.wrangler/
+
+# Arquivos de sistema e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+.vscode/settings.json
