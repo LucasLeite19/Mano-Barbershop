@@ -648,6 +648,20 @@ textarea {
   gap: 24px;
 }
 
+.booking-single-card {
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.phone-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.phone-link:hover {
+  color: #25d366;
+}
+
 .panel {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -1255,6 +1269,12 @@ textarea {
 }
 
 /* ---------- Responsive ---------- */
+@media (max-width: 767px) {
+  .hero-card {
+    display: none;
+  }
+}
+
 @media (max-width: 480px) {
   .header-inner {
     min-height: 64px;
