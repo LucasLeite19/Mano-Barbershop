@@ -33,8 +33,46 @@ module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "public, s-maxage=900, stale-while-revalidate=1800");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
 
+  const beholdUrl = process.env.INSTAGRAM_BEHOLD_URL;
   const accessToken = process.env.INSTAGRAM_ACCESS_TOKEN;
   const userId = process.env.INSTAGRAM_USER_ID;
+
+  // Modo rápido opcional: Behold.so JSON Feed (HTTPS estrito para feeds.behold.so)
+  if (beholdUrl && /^https:\/\/feeds\.behold\.so\/[A-Za-z0-9_-]+$/i.test(beholdUrl.trim())) {
+    try {
+      const bRes = await fetch(beholdUrl.trim());
+      if (!bRes.ok) {
+        return res.status(200).json({ configured: true, unavailable: true, profile: null, posts: [] });
+      }
+      const bData = await bRes.json();
+      const rawPosts = Array.isArray(bData.posts) ? bData.posts.slice(0, MAX_POSTS) : (Array.isArray(bData) ? bData.slice(0, MAX_POSTS) : []);
+      const safePosts = rawPosts
+        .map((item) => {
+          const imageUrl = item.mediaType === "VIDEO" ? (item.thumbnailUrl || item.mediaUrl) : item.mediaUrl;
+          if (!isSafeHttpsUrl(imageUrl) || !isSafeHttpsUrl(item.permalink)) return null;
+          return {
+            id: String(item.id || ""),
+            media_type: String(item.mediaType || "IMAGE"),
+            image_url: imageUrl,
+            permalink: item.permalink,
+            caption: typeof item.caption === "string" ? item.caption.trim().slice(0, 120) : "",
+            timestamp: typeof item.timestamp === "string" ? item.timestamp : null
+          };
+        })
+        .filter(Boolean);
+
+      const safeProfile = bData.username ? {
+        username: String(bData.username),
+        profile_picture_url: isSafeHttpsUrl(bData.profilePictureUrl) ? bData.profilePictureUrl : null,
+        followers_count: Number.isFinite(Number(bData.followersCount)) ? Number(bData.followersCount) : null,
+        media_count: null
+      } : null;
+
+      return res.status(200).json({ configured: true, unavailable: false, profile: safeProfile, posts: safePosts });
+    } catch {
+      return res.status(200).json({ configured: true, unavailable: true, profile: null, posts: [] });
+    }
+  }
 
   if (!accessToken || !userId) {
     return res.status(200).json({

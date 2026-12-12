@@ -266,14 +266,47 @@ textarea {
 }
 
 .btn-whatsapp {
-  background: #ffffff;
-  color: #0a0a0a;
-  border-color: #ffffff;
+  background: #1fa855;
+  color: #ffffff;
+  border-color: #1fa855;
 }
 
 .btn-whatsapp:hover:not(:disabled) {
-  background: #e4e4e7;
-  border-color: #e4e4e7;
+  background: #25d366;
+  border-color: #25d366;
+  color: #0a0a0a;
+}
+
+.btn-instagram {
+  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.btn-instagram:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+
+.btn-maps {
+  background: #1a73e8;
+  color: #ffffff;
+  border-color: #1a73e8;
+}
+
+.btn-maps:hover:not(:disabled) {
+  background: #2b7de9;
+  border-color: #2b7de9;
+}
+
+.btn-waze {
+  background: #33ccff;
+  color: #0a0a0a;
+  border-color: #33ccff;
+}
+
+.btn-waze:hover:not(:disabled) {
+  background: #5cd6ff;
+  border-color: #5cd6ff;
 }
 
 .btn-outline {
@@ -405,7 +438,7 @@ textarea {
 }
 
 .rating-pill .stars {
-  color: #ffffff;
+  color: #fbbc04;
   letter-spacing: 1px;
 }
 
@@ -1082,7 +1115,7 @@ textarea {
 }
 
 .review-stars {
-  color: #ffffff;
+  color: #fbbc04;
   letter-spacing: 2px;
   font-size: 0.95rem;
 }
@@ -1204,16 +1237,17 @@ textarea {
   gap: 8px;
   padding: 12px 18px;
   border-radius: 999px;
-  background: #ffffff;
-  color: #0a0a0a;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: #1fa855;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
   font-weight: 700;
   font-size: 0.9rem;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
 }
 
 .whatsapp-float:hover {
-  background: #e4e4e7;
+  background: #25d366;
+  color: #0a0a0a;
 }
 
 .hidden {
