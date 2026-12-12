@@ -22,6 +22,9 @@ dist/
 .netlify/
 .wrangler/
 
+# Pasta bruta local de imagens (as otimizadas ficam em assets/)
+Imagns/
+
 # Arquivos de sistema e editores
 .DS_Store
 Thumbs.db

@@ -308,9 +308,8 @@ textarea {
   position: relative;
   padding: 64px 0 56px;
   background:
-    radial-gradient(circle at 82% 12%, rgba(255, 255, 255, 0.06), transparent 44%),
-    radial-gradient(circle at 12% 85%, rgba(255, 255, 255, 0.03), transparent 48%),
-    var(--bg);
+    linear-gradient(180deg, rgba(10, 10, 10, 0.84) 0%, rgba(10, 10, 10, 0.94) 100%),
+    url("../assets/interior.jpg") center / cover no-repeat;
   border-bottom: 1px solid var(--border);
 }
 
@@ -980,26 +979,21 @@ textarea {
 }
 
 .space-photo-slot {
-  height: 150px;
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(10, 10, 10, 0.96)),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 12px, transparent 12px 24px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  padding: 14px;
-  text-align: center;
+  height: 220px;
+  background: var(--bg-elevated);
+  overflow: hidden;
   border-bottom: 1px solid var(--border);
-  color: var(--text-dim);
-  font-size: 0.78rem;
 }
 
 .space-photo-slot img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.28s ease;
+}
+
+.space-card:hover .space-photo-slot img {
+  transform: scale(1.04);
 }
 
 .space-card-body {
@@ -1072,6 +1066,19 @@ textarea {
   flex-direction: column;
   justify-content: space-between;
   gap: 14px;
+  transition: border-color 0.18s ease, background 0.18s ease, transform 0.16s ease;
+}
+
+.review-card-link:hover {
+  border-color: var(--border-gold);
+  background: var(--bg-card-hover);
+  transform: translateY(-2px);
+}
+
+.reviews-cta-row {
+  margin-top: 18px;
+  display: flex;
+  justify-content: flex-start;
 }
 
 .review-stars {

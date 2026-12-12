@@ -467,10 +467,17 @@
       const data = await res.json();
       if (!data || !data.configured || data.unavailable) return;
 
+      const mapsUrl = data.google_maps_uri || "https://maps.app.goo.gl/rQvK6eYVbVnEfx7bA?g_st=ac";
+
       if (data.rating != null && data.user_rating_count != null) {
         const sub = document.getElementById("reviewsSubtitle");
         if (sub) {
-          sub.textContent = `Nota ${Number(data.rating).toFixed(1)} estrelas baseada em ${Number(data.user_rating_count).toLocaleString("pt-BR")} avaliações reais no Google.`;
+          sub.textContent = `Nota ${Number(data.rating).toFixed(1)} estrelas baseada em ${Number(data.user_rating_count).toLocaleString("pt-BR")} avaliações reais no Google (atualização semanal).`;
+        }
+        const allBtn = document.getElementById("btnAllGoogleReviews");
+        if (allBtn) {
+          allBtn.href = mapsUrl;
+          allBtn.textContent = `Ver todas as ${Number(data.user_rating_count).toLocaleString("pt-BR")} avaliações no Google Maps ↗`;
         }
       }
 
@@ -479,8 +486,11 @@
         clearEl(track);
 
         data.reviews.forEach((rev) => {
-          const card = document.createElement("article");
-          card.className = "review-card";
+          const card = document.createElement("a");
+          card.className = "review-card review-card-link";
+          card.href = mapsUrl;
+          card.target = "_blank";
+          card.rel = "noopener noreferrer";
 
           const stars = document.createElement("div");
           stars.className = "review-stars";
@@ -500,8 +510,8 @@
 
           const dateEl = document.createElement("div");
           dateEl.className = "review-date";
-          const dateParts = [rev.relative_time, rev.publish_date].filter(Boolean);
-          dateEl.textContent = dateParts.length > 0 ? dateParts.join(" · ") : "Avaliação verificada · Google";
+          const dateParts = [rev.relative_time, rev.publish_date, "Ver no Google Maps ↗"].filter(Boolean);
+          dateEl.textContent = dateParts.join(" · ");
 
           footer.append(author, dateEl);
           card.append(stars, quote, footer);
@@ -601,7 +611,6 @@
       });
     }
 
-    hydrateRealPhotos();
     loadInstagramFeed();
     initReviewsCarousel();
     loadGoogleReviews();

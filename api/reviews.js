@@ -27,8 +27,8 @@ module.exports = async function handler(req, res) {
     return res.status(405).json({ error: "Método não permitido." });
   }
 
-  // Cache de 6 horas na CDN da Vercel (mantém o consumo dentro do crédito gratuito do Google Cloud)
-  res.setHeader("Cache-Control", "public, s-maxage=21600, stale-while-revalidate=43200");
+  // Cache semanal na CDN da Vercel (7 dias) — lê automaticamente 1x por semana com custo zero no crédito gratuito
+  res.setHeader("Cache-Control", "public, s-maxage=604800, stale-while-revalidate=86400");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
 
   const apiKey = process.env.GOOGLE_PLACES_API_KEY;
@@ -49,7 +49,7 @@ module.exports = async function handler(req, res) {
     const response = await fetch(url, {
       headers: {
         "X-Goog-Api-Key": apiKey,
-        "X-Goog-FieldMask": "rating,userRatingCount,reviews"
+        "X-Goog-FieldMask": "rating,userRatingCount,reviews,googleMapsUri"
       }
     });
 
@@ -88,11 +88,16 @@ module.exports = async function handler(req, res) {
       })
       .filter(Boolean);
 
+    const safeMapsUri = typeof data.googleMapsUri === "string" && data.googleMapsUri.startsWith("https://")
+      ? data.googleMapsUri
+      : "https://maps.app.goo.gl/rQvK6eYVbVnEfx7bA?g_st=ac";
+
     return res.status(200).json({
       configured: true,
       unavailable: false,
       rating: Number.isFinite(Number(data.rating)) ? Number(data.rating) : null,
       user_rating_count: Number.isFinite(Number(data.userRatingCount)) ? Number(data.userRatingCount) : null,
+      google_maps_uri: safeMapsUri,
       reviews: sortedReviews
     });
   } catch (err) {
