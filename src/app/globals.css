@@ -1,7 +1,6 @@
 /* ==========================================================================
-   MANO BARBERSHOP — Identidade Visual Real (@manobarber_oficial)
-   Paleta: Preto fosco (#0A0A0A), Grafite (#161616), Branco puro (#FFFFFF),
-           Prata/Cromado (#D4D4D8) e toque sutil de Madeira (#9A6B42)
+   MANO BARBERSHOP — Next.js App Router
+   Base: Preto fosco, Grafite, Branco puro e Prata + cores oficiais das marcas parceiras
    ========================================================================== */
 
 :root {
@@ -9,12 +8,9 @@
   --bg-elevated: #131313;
   --bg-card: #191919;
   --bg-card-hover: #212121;
-  --wood: #9a6b42;
-  --wood-soft: rgba(154, 107, 66, 0.14);
   --gold: #ffffff;
   --gold-hover: #e4e4e7;
   --gold-soft: rgba(255, 255, 255, 0.08);
-  --chrome: #d4d4d8;
   --text: #ffffff;
   --text-muted: #b4b4b8;
   --text-dim: #7c7c82;
@@ -45,7 +41,7 @@ html {
 
 body {
   margin: 0;
-  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
   background-color: var(--bg);
   color: var(--text);
   line-height: 1.6;
@@ -79,7 +75,6 @@ textarea {
 }
 
 .hero-grid > *,
-.booking-layout > *,
 .location-grid > *,
 .panel,
 .service-card,
@@ -88,31 +83,12 @@ textarea {
   min-width: 0;
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.hp-field {
-  position: absolute;
-  left: -9999px;
-  opacity: 0;
-  pointer-events: none;
-}
-
 /* ---------- Header / Nav ---------- */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: rgba(13, 13, 13, 0.9);
+  background: rgba(10, 10, 10, 0.92);
   backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border);
 }
@@ -132,32 +108,19 @@ textarea {
 }
 
 .brand-emblem {
+  position: relative;
   width: 46px;
   height: 46px;
   border-radius: 50%;
   background: #000;
   border: 1px solid rgba(255, 255, 255, 0.28);
-  display: grid;
-  place-items: center;
   flex-shrink: 0;
   overflow: hidden;
 }
 
-.brand-emblem img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.brand-emblem svg {
-  width: 24px;
-  height: 24px;
-  color: var(--text);
-}
-
 .brand-text strong {
   display: block;
-  font-family: "Cinzel", Georgia, serif;
+  font-family: var(--font-cinzel), Georgia, serif;
   font-size: 1.05rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -243,7 +206,7 @@ textarea {
   font-weight: 600;
   font-size: 0.94rem;
   cursor: pointer;
-  transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease, filter 0.18s ease;
   text-align: center;
 }
 
@@ -251,17 +214,12 @@ textarea {
   transform: translateY(1px);
 }
 
-.btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
 .btn-primary {
   background: var(--gold);
-  color: #0d0d0d;
+  color: #0a0a0a;
 }
 
-.btn-primary:hover:not(:disabled) {
+.btn-primary:hover {
   background: var(--gold-hover);
 }
 
@@ -271,7 +229,7 @@ textarea {
   border-color: #1fa855;
 }
 
-.btn-whatsapp:hover:not(:disabled) {
+.btn-whatsapp:hover {
   background: #25d366;
   border-color: #25d366;
   color: #0a0a0a;
@@ -280,10 +238,9 @@ textarea {
 .btn-instagram {
   background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
   color: #ffffff;
-  border-color: transparent;
 }
 
-.btn-instagram:hover:not(:disabled) {
+.btn-instagram:hover {
   filter: brightness(1.08);
 }
 
@@ -293,9 +250,8 @@ textarea {
   border-color: #1a73e8;
 }
 
-.btn-maps:hover:not(:disabled) {
+.btn-maps:hover {
   background: #2b7de9;
-  border-color: #2b7de9;
 }
 
 .btn-waze {
@@ -304,9 +260,8 @@ textarea {
   border-color: #33ccff;
 }
 
-.btn-waze:hover:not(:disabled) {
+.btn-waze:hover {
   background: #5cd6ff;
-  border-color: #5cd6ff;
 }
 
 .btn-outline {
@@ -315,9 +270,9 @@ textarea {
   color: var(--text);
 }
 
-.btn-outline:hover:not(:disabled) {
+.btn-outline:hover {
   background: var(--gold-soft);
-  border-color: var(--gold);
+  border-color: var(--text);
 }
 
 .btn-ghost {
@@ -326,7 +281,7 @@ textarea {
   color: var(--text-muted);
 }
 
-.btn-ghost:hover:not(:disabled) {
+.btn-ghost:hover {
   color: var(--text);
   border-color: var(--border-gold);
 }
@@ -340,10 +295,26 @@ textarea {
 .hero {
   position: relative;
   padding: 64px 0 56px;
-  background:
-    linear-gradient(180deg, rgba(10, 10, 10, 0.84) 0%, rgba(10, 10, 10, 0.94) 100%),
-    url("../assets/interior.jpg") center / cover no-repeat;
   border-bottom: 1px solid var(--border);
+  overflow: hidden;
+}
+
+.hero-bg-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.hero-bg-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0.84) 0%, rgba(10, 10, 10, 0.94) 100%);
+}
+
+.hero > .container {
+  position: relative;
+  z-index: 2;
 }
 
 .hero-grid {
@@ -359,13 +330,13 @@ textarea {
   font-size: 0.78rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--text-muted);
   margin-bottom: 14px;
 }
 
 .hero h1 {
   margin: 0 0 14px;
-  font-family: "Cinzel", Georgia, serif;
+  font-family: var(--font-cinzel), Georgia, serif;
   font-size: clamp(2rem, 5vw, 3.25rem);
   line-height: 1.12;
   letter-spacing: 0.02em;
@@ -434,10 +405,10 @@ textarea {
   font-size: 0.86rem;
   background: var(--gold-soft);
   border: 1px solid var(--border-gold);
-  color: var(--text);
 }
 
-.rating-pill .stars {
+.rating-pill .stars,
+.review-stars {
   color: #fbbc04;
   letter-spacing: 1px;
 }
@@ -449,7 +420,7 @@ textarea {
 }
 
 .hero-card {
-  background: linear-gradient(160deg, var(--bg-card) 0%, #141210 100%);
+  background: linear-gradient(160deg, var(--bg-card) 0%, #111111 100%);
   border: 1px solid var(--border-gold);
   border-radius: var(--radius);
   padding: 28px;
@@ -457,6 +428,7 @@ textarea {
 }
 
 .hero-card-badge {
+  position: relative;
   width: 112px;
   height: 112px;
   margin: 0 auto 18px;
@@ -464,35 +436,11 @@ textarea {
   background: #000;
   border: 1px solid rgba(255, 255, 255, 0.25);
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.hero-card-badge img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.hero-card-badge span {
-  font-family: "Cinzel", Georgia, serif;
-  font-size: 0.68rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  font-weight: 700;
-}
-
-.hero-card-badge small {
-  font-size: 0.56rem;
-  letter-spacing: 0.16em;
-  color: var(--gold);
-  margin-top: 2px;
 }
 
 .hero-card h2 {
   text-align: center;
-  font-family: "Cinzel", Georgia, serif;
+  font-family: var(--font-cinzel), Georgia, serif;
   font-size: 1.15rem;
   letter-spacing: 0.08em;
   margin: 0 0 6px;
@@ -501,7 +449,7 @@ textarea {
 .hero-card-sub {
   text-align: center;
   font-size: 0.85rem;
-  color: var(--gold);
+  color: var(--text-muted);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   margin: 0 0 20px;
@@ -510,11 +458,10 @@ textarea {
 .hero-meta-list {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: 18px 0 0;
   display: grid;
   gap: 12px;
   border-top: 1px solid var(--border);
-  padding-top: 18px;
   font-size: 0.9rem;
 }
 
@@ -528,6 +475,15 @@ textarea {
 .hero-meta-list strong {
   color: var(--text);
   text-align: right;
+}
+
+.phone-link {
+  text-decoration: none;
+  transition: color 0.16s ease;
+}
+
+.phone-link:hover {
+  color: #25d366;
 }
 
 /* ---------- Sections ---------- */
@@ -546,7 +502,7 @@ textarea {
 
 .section-head h2 {
   margin: 0 0 8px;
-  font-family: "Cinzel", Georgia, serif;
+  font-family: var(--font-cinzel), Georgia, serif;
   font-size: clamp(1.5rem, 3.2vw, 2.1rem);
   letter-spacing: 0.03em;
 }
@@ -601,9 +557,9 @@ textarea {
 
 .service-price {
   font-weight: 700;
-  color: var(--gold);
+  color: var(--text);
   white-space: nowrap;
-  font-size: 1.02rem;
+  font-size: 0.96rem;
 }
 
 .service-meta {
@@ -617,51 +573,7 @@ textarea {
   color: var(--text-dim);
 }
 
-/* ---------- Booking ---------- */
-.notice-banner {
-  padding: 14px 18px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border-gold);
-  background: var(--gold-soft);
-  color: var(--text);
-  font-size: 0.9rem;
-  margin-bottom: 24px;
-}
-
-.notice-banner.is-warn {
-  border-color: rgba(230, 162, 60, 0.4);
-  background: var(--warn-soft);
-}
-
-.notice-banner.is-error {
-  border-color: rgba(224, 82, 82, 0.45);
-  background: var(--danger-soft);
-}
-
-.notice-banner.is-ok {
-  border-color: rgba(46, 204, 113, 0.4);
-  background: var(--ok-soft);
-}
-
-.booking-layout {
-  display: grid;
-  gap: 24px;
-}
-
-.booking-single-card {
-  max-width: 640px;
-  margin: 0 auto;
-}
-
-.phone-link {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.phone-link:hover {
-  color: #25d366;
-}
-
+/* ---------- Booking Single Card ---------- */
 .panel {
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -672,9 +584,14 @@ textarea {
 .panel h3 {
   margin: 0 0 16px;
   font-size: 1.05rem;
-  color: var(--gold);
+  color: var(--text);
   letter-spacing: 0.04em;
   text-transform: uppercase;
+}
+
+.booking-single-card {
+  max-width: 640px;
+  margin: 0 auto;
 }
 
 .form-grid {
@@ -705,163 +622,10 @@ textarea {
 .field select:focus,
 .field textarea:focus {
   outline: none;
-  border-color: var(--gold);
+  border-color: var(--text);
 }
 
-/* 14-day picker */
-.days-strip {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
-  gap: 8px;
-  margin-bottom: 20px;
-}
-
-.day-btn {
-  padding: 10px 8px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-elevated);
-  text-align: center;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 3px;
-  transition: border-color 0.16s ease, background 0.16s ease;
-}
-
-.day-btn:hover:not(:disabled) {
-  border-color: var(--border-gold);
-}
-
-.day-btn.is-selected {
-  border-color: var(--gold);
-  background: var(--gold-soft);
-}
-
-.day-btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.day-btn .day-week {
-  font-size: 0.72rem;
-  text-transform: uppercase;
-  color: var(--text-dim);
-}
-
-.day-btn .day-num {
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.day-btn .day-status {
-  font-size: 0.68rem;
-  padding: 2px 6px;
-  border-radius: 999px;
-}
-
-.day-status.free {
-  background: rgba(255, 255, 255, 0.1);
-  color: #e4e4e7;
-}
-
-.day-status.few {
-  background: var(--warn-soft);
-  color: #f9d9a4;
-}
-
-.day-status.full,
-.day-status.closed {
-  background: var(--danger-soft);
-  color: #f8bcbc;
-}
-
-/* Time slots */
-.slots-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-  gap: 8px;
-}
-
-.slot-btn {
-  padding: 10px 6px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--bg-elevated);
-  font-weight: 600;
-  font-size: 0.9rem;
-  cursor: pointer;
-  transition: all 0.15s ease;
-}
-
-.slot-btn:hover:not(:disabled) {
-  border-color: var(--gold);
-}
-
-.slot-btn.is-selected {
-  background: var(--gold);
-  border-color: var(--gold);
-  color: #0d0d0d;
-}
-
-.slot-btn.is-busy,
-.slot-btn:disabled {
-  background: rgba(255, 255, 255, 0.03);
-  border-color: rgba(255, 255, 255, 0.05);
-  color: var(--text-dim);
-  text-decoration: line-through;
-  cursor: not-allowed;
-}
-
-.slots-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: 14px;
-  font-size: 0.8rem;
-  color: var(--text-dim);
-}
-
-.legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.legend-swatch {
-  width: 12px;
-  height: 12px;
-  border-radius: 4px;
-  border: 1px solid var(--border);
-  background: var(--bg-elevated);
-}
-
-.legend-swatch.selected {
-  background: var(--gold);
-  border-color: var(--gold);
-}
-
-.legend-swatch.busy {
-  background: rgba(255, 255, 255, 0.04);
-  opacity: 0.45;
-}
-
-.booking-actions {
-  display: grid;
-  gap: 10px;
-  margin-top: 16px;
-}
-
-.lgpd-note {
-  font-size: 0.78rem;
-  color: var(--text-dim);
-  margin: 10px 0 0;
-}
-
-/* Prévia da mensagem do WhatsApp */
 .wa-preview-box {
-  margin-top: 16px;
   padding: 14px 16px;
   border-radius: var(--radius-sm);
   border: 1px solid rgba(255, 255, 255, 0.22);
@@ -879,7 +643,7 @@ textarea {
 
 .wa-preview-text {
   margin: 0;
-  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-family: inherit;
   font-size: 0.88rem;
   line-height: 1.5;
   color: var(--text);
@@ -887,8 +651,31 @@ textarea {
   word-break: break-word;
 }
 
+.notice-banner {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-gold);
+  background: var(--gold-soft);
+  font-size: 0.9rem;
+}
+
+.notice-banner.is-warn {
+  border-color: rgba(230, 162, 60, 0.4);
+  background: var(--warn-soft);
+}
+
+.notice-banner.is-ok {
+  border-color: rgba(46, 204, 113, 0.4);
+  background: var(--ok-soft);
+}
+
+.booking-actions {
+  display: grid;
+  gap: 10px;
+}
+
 .reminder-strip {
-  margin-top: 16px;
+  margin-top: 8px;
   padding-top: 14px;
   border-top: 1px solid var(--border);
   display: grid;
@@ -900,7 +687,59 @@ textarea {
   color: var(--text-muted);
 }
 
-/* Seção Instagram */
+.calendar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ---------- Space / Instagram ---------- */
+.space-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+
+.space-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.space-photo-slot {
+  position: relative;
+  height: 220px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+  border-bottom: 1px solid var(--border);
+}
+
+.space-photo-slot img {
+  transition: transform 0.28s ease;
+}
+
+.space-card:hover .space-photo-slot img {
+  transform: scale(1.04);
+}
+
+.space-card-body {
+  padding: 18px;
+}
+
+.space-card-body h3 {
+  margin: 0 0 6px;
+  font-size: 1.02rem;
+}
+
+.space-card-body p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
 .insta-header {
   display: flex;
   flex-wrap: wrap;
@@ -929,17 +768,6 @@ textarea {
   transform: translateY(-2px);
 }
 
-.insta-photo-slot {
-  height: 190px;
-  border-bottom: 0;
-}
-
-.insta-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
 .insta-post-media {
   position: relative;
   aspect-ratio: 1 / 1;
@@ -948,9 +776,6 @@ textarea {
 }
 
 .insta-post-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
   transition: transform 0.25s ease;
 }
 
@@ -968,97 +793,7 @@ textarea {
   overflow: hidden;
 }
 
-/* Receipt & Lookup */
-.receipt-card {
-  margin-top: 20px;
-  padding: 20px;
-  border-radius: var(--radius);
-  border: 1px solid var(--gold);
-  background: linear-gradient(180deg, rgba(201, 162, 75, 0.1), var(--bg-elevated));
-}
-
-.receipt-code {
-  display: inline-block;
-  padding: 4px 10px;
-  border-radius: 6px;
-  background: var(--gold);
-  color: #0d0d0d;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  font-size: 0.9rem;
-  margin-bottom: 10px;
-}
-
-.receipt-details {
-  list-style: none;
-  padding: 0;
-  margin: 12px 0 16px;
-  display: grid;
-  gap: 6px;
-  font-size: 0.92rem;
-  color: var(--text-muted);
-}
-
-.receipt-details strong {
-  color: var(--text);
-}
-
-.calendar-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-/* ---------- Space / Highlights ---------- */
-.space-grid {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
-}
-
-.space-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
-
-.space-photo-slot {
-  height: 220px;
-  background: var(--bg-elevated);
-  overflow: hidden;
-  border-bottom: 1px solid var(--border);
-}
-
-.space-photo-slot img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.28s ease;
-}
-
-.space-card:hover .space-photo-slot img {
-  transform: scale(1.04);
-}
-
-.space-card-body {
-  padding: 18px;
-}
-
-.space-card-body h3 {
-  margin: 0 0 6px;
-  font-size: 1.02rem;
-}
-
-.space-card-body p {
-  margin: 0;
-  font-size: 0.88rem;
-  color: var(--text-muted);
-}
-
-/* ---------- Reviews Carousel ---------- */
+/* ---------- Reviews Carousel (sem barra de rolagem visível) ---------- */
 .reviews-head-row {
   display: flex;
   flex-wrap: wrap;
@@ -1121,22 +856,10 @@ textarea {
   transition: border-color 0.18s ease, background 0.18s ease, transform 0.16s ease;
 }
 
-.review-card-link:hover {
+.review-card:hover {
   border-color: var(--border-gold);
   background: var(--bg-card-hover);
   transform: translateY(-2px);
-}
-
-.reviews-cta-row {
-  margin-top: 18px;
-  display: flex;
-  justify-content: flex-start;
-}
-
-.review-stars {
-  color: #fbbc04;
-  letter-spacing: 2px;
-  font-size: 0.95rem;
 }
 
 .review-card blockquote {
@@ -1154,7 +877,6 @@ textarea {
 .review-author {
   font-weight: 600;
   font-size: 0.9rem;
-  color: var(--text);
 }
 
 .review-date {
@@ -1162,29 +884,11 @@ textarea {
   color: var(--text-dim);
 }
 
-/* ---------- Location & Hours ---------- */
-.location-grid {
-  display: grid;
-  gap: 24px;
+.reviews-cta-row {
+  margin-top: 18px;
 }
 
-.map-embed-wrap {
-  margin-top: 24px;
-  border-radius: var(--radius);
-  overflow: hidden;
-  border: 1px solid var(--border);
-  background: var(--bg-card);
-  height: 300px;
-}
-
-.map-embed-wrap iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  display: block;
-}
-
-/* Bloco Tire suas Dúvidas no WhatsApp */
+/* ---------- FAQ WhatsApp & Location ---------- */
 .faq-wa-panel {
   border-color: var(--border-gold);
   background: linear-gradient(150deg, var(--bg-card) 0%, #121212 100%);
@@ -1194,6 +898,11 @@ textarea {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+.location-grid {
+  display: grid;
+  gap: 24px;
 }
 
 .hours-table {
@@ -1221,6 +930,22 @@ textarea {
   color: var(--danger);
 }
 
+.map-embed-wrap {
+  margin-top: 24px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  height: 300px;
+}
+
+.map-embed-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
 /* ---------- Footer & Floating WhatsApp ---------- */
 .site-footer {
   padding: 36px 0 90px;
@@ -1243,7 +968,7 @@ textarea {
 }
 
 .footer-links a:hover {
-  color: var(--gold);
+  color: var(--text);
 }
 
 .whatsapp-float {
@@ -1267,10 +992,6 @@ textarea {
 .whatsapp-float:hover {
   background: #25d366;
   color: #0a0a0a;
-}
-
-.hidden {
-  display: none !important;
 }
 
 /* ---------- Responsive ---------- */
@@ -1309,30 +1030,11 @@ textarea {
   .calendar-actions .btn {
     width: 100%;
   }
-  .hero-card {
-    padding: 20px 16px;
-  }
-  .hero-meta-list li {
-    flex-direction: column;
-    gap: 2px;
-  }
-  .hero-meta-list strong {
-    text-align: left;
-  }
   .section {
     padding: 44px 0;
   }
   .panel {
     padding: 16px;
-  }
-  .days-strip {
-    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-  }
-  .slots-grid {
-    grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
-  }
-  .slot-btn {
-    min-height: 44px;
   }
   .whatsapp-float {
     right: 14px;
@@ -1354,13 +1056,6 @@ textarea {
   }
   .location-grid {
     grid-template-columns: 1fr 1fr;
-  }
-}
-
-@media (min-width: 960px) {
-  .booking-layout {
-    grid-template-columns: 1.15fr 0.85fr;
-    align-items: start;
   }
 }
 
