@@ -123,7 +123,7 @@
             <li><span>Funcionamento</span><strong>Seg a Sáb · 09h às 21h</strong></li>
             <li><span>Domingo</span><strong>Fechado</strong></li>
             <li><span>Próximo horário</span><strong id="nextSlotText">Calculando...</strong></li>
-            <li><span>WhatsApp</span><strong>(51) 98535-3015</strong></li>
+            <li><span>WhatsApp</span><strong><a href="https://wa.me/5551985353015" target="_blank" rel="noopener noreferrer" class="phone-link">(51) 98535-3015</a></strong></li>
             <li><span>Instagram</span><strong><a href="https://www.instagram.com/manobarber_oficial?cnvx=N3N4cDhud3hzbnQx" target="_blank" rel="noopener noreferrer">@manobarber_oficial</a></strong></li>
           </ul>
         </aside>
@@ -144,94 +144,77 @@
     <!-- Horário de Interesse pelo WhatsApp -->
     <section class="section section-alt" id="agendar">
       <div class="container">
-        <div class="section-head">
+        <div class="section-head" style="text-align: center; margin-left: auto; margin-right: auto;">
           <h2>Escolha seu Horário de Interesse</h2>
-          <p>Selecione o profissional, o serviço, o dia e o horário desejado. A mensagem vai pronta no WhatsApp para a barbearia verificar se está disponível e confirmar com você.</p>
+          <p style="margin-left: auto; margin-right: auto;">Selecione o profissional, o serviço, o dia e o horário desejado. A mensagem vai pronta no WhatsApp para a barbearia verificar a disponibilidade e confirmar com você.</p>
         </div>
 
-        <div class="booking-layout">
-          <!-- Passo 1: Profissional, Serviço, Dia e Horário -->
-          <div class="panel">
-            <h3>1. Escolha profissional, serviço, dia e horário</h3>
+        <div class="panel booking-single-card">
+          <form id="bookingForm" class="form-grid" novalidate>
+            <div class="field">
+              <label for="barberSelect">Profissional</label>
+              <select id="barberSelect" required>
+                <option value="Ederson Mirapalhete (Mano)">Ederson Mirapalhete (Mano) — Barbeiro</option>
+                <option value="Handerson">Handerson — Barbeiro</option>
+                <option value="Luis Rosales">Luis Rosales — Barbeiro</option>
+                <option value="Sem preferência">Sem preferência — Barbearia</option>
+                <option value="Fernando Martins (Tatuador)">Fernando Martins — Tatuador</option>
+              </select>
+            </div>
 
-            <div class="form-grid form-grid-2" style="margin-bottom: 18px;">
+            <div class="field">
+              <label for="serviceSelect">Serviço</label>
+              <select id="serviceSelect" required></select>
+            </div>
+
+            <div class="form-grid form-grid-2">
               <div class="field">
-                <label for="barberSelect">Profissional</label>
-                <select id="barberSelect" required>
-                  <option value="Ederson Mirapalhete (Mano)">Ederson Mirapalhete (Mano) — Barbeiro</option>
-                  <option value="Handerson">Handerson — Barbeiro</option>
-                  <option value="Luis Rosales">Luis Rosales — Barbeiro</option>
-                  <option value="Sem preferência">Sem preferência — Barbearia</option>
-                  <option value="Fernando Martins (Tatuador)">Fernando Martins — Tatuador</option>
-                </select>
+                <label for="dateSelect">Dia (próximos 14 dias)</label>
+                <select id="dateSelect" required></select>
               </div>
               <div class="field">
-                <label for="serviceSelect">Serviço</label>
-                <select id="serviceSelect" required></select>
+                <label for="timeSelect">Horário de interesse</label>
+                <select id="timeSelect" required></select>
               </div>
             </div>
 
-            <div class="field" style="margin-bottom: 10px;">
-              <label>Dia (próximos 14 dias — domingos fechados)</label>
+            <div class="field">
+              <label for="clientName">Seu nome *</label>
+              <input type="text" id="clientName" name="clientName" placeholder="Ex.: Lucas" minlength="2" maxlength="80" required autocomplete="name">
             </div>
-            <div class="days-strip" id="daysStrip" role="radiogroup" aria-label="Escolha o dia"></div>
 
-            <div class="field" style="margin-bottom: 10px;">
-              <label>Horário <span id="selectedDateLabel" style="color: var(--text);"></span></label>
+            <div class="field">
+              <label for="clientNotes">Observação (opcional)</label>
+              <textarea id="clientNotes" name="clientNotes" rows="2" maxlength="300" placeholder="Ex.: degradê na zero, barba alinhada..."></textarea>
             </div>
-            <div class="slots-grid" id="slotsGrid" role="radiogroup" aria-label="Escolha o horário"></div>
 
-            <div class="slots-legend">
-              <span class="legend-item"><span class="legend-swatch"></span> Horário de atendimento</span>
-              <span class="legend-item"><span class="legend-swatch selected"></span> Selecionado</span>
-              <span class="legend-item"><span class="legend-swatch busy"></span> Horário já passado</span>
+            <!-- Prévia ao vivo da mensagem que vai para o WhatsApp -->
+            <div class="wa-preview-box" style="margin-top: 4px;" aria-live="polite">
+              <div class="wa-preview-title">Mensagem pronta para o WhatsApp</div>
+              <pre id="waPreviewText" class="wa-preview-text"></pre>
             </div>
-          </div>
 
-          <!-- Passo 2: Dados + Prévia da Mensagem + Enviar WhatsApp -->
-          <div class="panel">
-            <h3>2. Verificar disponibilidade no WhatsApp</h3>
-            <form id="bookingForm" novalidate>
-              <div class="form-grid">
-                <div class="field">
-                  <label for="clientName">Seu nome *</label>
-                  <input type="text" id="clientName" name="clientName" placeholder="Ex.: Lucas" minlength="2" maxlength="80" required autocomplete="name">
-                </div>
+            <div id="bookingFeedback" class="notice-banner hidden" role="alert" style="margin: 0;"></div>
 
-                <div class="field">
-                  <label for="clientNotes">Observação (opcional)</label>
-                  <textarea id="clientNotes" name="clientNotes" rows="2" maxlength="300" placeholder="Ex.: degradê na zero, barba alinhada..."></textarea>
-                </div>
-              </div>
+            <div class="booking-actions" style="margin-top: 4px;">
+              <button type="submit" class="btn btn-whatsapp" id="btnBookWhatsapp">
+                Marcar no WhatsApp
+              </button>
+            </div>
 
-              <!-- Prévia ao vivo da mensagem que vai para o WhatsApp -->
-              <div class="wa-preview-box" aria-live="polite">
-                <div class="wa-preview-title">Mensagem pronta para o WhatsApp</div>
-                <pre id="waPreviewText" class="wa-preview-text"></pre>
-              </div>
-
-              <div id="bookingFeedback" class="notice-banner hidden" role="alert" style="margin-top: 12px; margin-bottom: 0;"></div>
-
-              <div class="booking-actions">
-                <button type="submit" class="btn btn-whatsapp" id="btnBookWhatsapp">
-                  Verificar Disponibilidade no WhatsApp
+            <!-- Lembrete na agenda do celular (exibido após enviar pedido no WhatsApp) -->
+            <div id="reminderActions" class="reminder-strip hidden">
+              <span class="reminder-label">Assim que a barbearia confirmar seu horário no WhatsApp, salve o lembrete no seu celular:</span>
+              <div class="calendar-actions">
+                <a id="btnGoogleCal" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+                  Google Agenda
+                </a>
+                <button type="button" id="btnDownloadIcs" class="btn btn-ghost btn-sm">
+                  Salvar no Celular (.ics)
                 </button>
               </div>
-
-              <!-- Lembrete na agenda do celular (exibido após enviar pedido no WhatsApp) -->
-              <div id="reminderActions" class="reminder-strip hidden">
-                <span class="reminder-label">Assim que a barbearia confirmar seu horário no WhatsApp, salve o lembrete no seu celular:</span>
-                <div class="calendar-actions">
-                  <a id="btnGoogleCal" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
-                    Google Agenda
-                  </a>
-                  <button type="button" id="btnDownloadIcs" class="btn btn-ghost btn-sm">
-                    Salvar no Celular (.ics)
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
+            </div>
+          </form>
         </div>
       </div>
     </section>
@@ -307,7 +290,7 @@
                 <span id="instaStats">Esteio – RS · Onde estilo e amizade se encontram</span>
               </div>
             </div>
-            <a href="https://www.instagram.com/manobarber_oficial?cnvx=N3N4cDhud3hzbnQx" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+            <a href="https://www.instagram.com/manobarber_oficial?cnvx=N3N4cDhud3hzbnQx" target="_blank" rel="noopener noreferrer" class="btn btn-instagram btn-sm">
               Seguir no Instagram
             </a>
           </div>
@@ -385,6 +368,72 @@
               <div class="review-date">Ver avaliação no Google Maps ↗</div>
             </div>
           </a>
+
+          <a href="https://maps.app.goo.gl/rQvK6eYVbVnEfx7bA?g_st=ac" target="_blank" rel="noopener noreferrer" class="review-card review-card-link">
+            <div class="review-stars" aria-label="5 estrelas">★★★★★</div>
+            <blockquote>
+              “Eu sou suspeito pra falar dessa barbearia, corto na mano Barber ha 08 anos, e não me arrependo, excelente atendimento, todos os barbeiros, fazem um corte de qualidade, e atendimento top, sempre oferecendo o melhor para o cliente, sem mais.”
+            </blockquote>
+            <div class="review-footer">
+              <div class="review-author">Eduardo Albuquerque Moreira</div>
+              <div class="review-date">Ver avaliação no Google Maps ↗</div>
+            </div>
+          </a>
+
+          <a href="https://maps.app.goo.gl/rQvK6eYVbVnEfx7bA?g_st=ac" target="_blank" rel="noopener noreferrer" class="review-card review-card-link">
+            <div class="review-stars" aria-label="5 estrelas">★★★★★</div>
+            <blockquote>
+              “Sensacional!! Atendimento Top! Ambiente diferenciado!! Mais de 8 anos cortando com o Ederson!! Top demais!! Pode ir sem medo que será muito bem atendido!”
+            </blockquote>
+            <div class="review-footer">
+              <div class="review-author">andrigo fank</div>
+              <div class="review-date">Ver avaliação no Google Maps ↗</div>
+            </div>
+          </a>
+
+          <a href="https://maps.app.goo.gl/rQvK6eYVbVnEfx7bA?g_st=ac" target="_blank" rel="noopener noreferrer" class="review-card review-card-link">
+            <div class="review-stars" aria-label="5 estrelas">★★★★★</div>
+            <blockquote>
+              “Excelente atendimento! 👏💈 Profissionais atenciosos, ambiente organizado e corte de qualidade. Dá pra ver o cuidado e a dedicação em cada detalhe. Recomendo a Mano Barber para quem procura um ótimo atendimento e sai satisfeito com o resultado. Sucesso, manos! 🔥✂️”
+            </blockquote>
+            <div class="review-footer">
+              <div class="review-author">Fabrício Evaldt</div>
+              <div class="review-date">Ver avaliação no Google Maps ↗</div>
+            </div>
+          </a>
+
+          <a href="https://maps.app.goo.gl/rQvK6eYVbVnEfx7bA?g_st=ac" target="_blank" rel="noopener noreferrer" class="review-card review-card-link">
+            <div class="review-stars" aria-label="5 estrelas">★★★★★</div>
+            <blockquote>
+              “Experiência simplesmente fantástica na Mano Barber! Desde a chegada até o final do atendimento, tudo é diferenciado. Ambiente impecável, atendimento excepcional e uma equipe que demonstra muito profissionalismo, atenção e cuidado em cada detalhe. Recomendo ! 👏💈”
+            </blockquote>
+            <div class="review-footer">
+              <div class="review-author">Fábio</div>
+              <div class="review-date">Ver avaliação no Google Maps ↗</div>
+            </div>
+          </a>
+
+          <a href="https://maps.app.goo.gl/rQvK6eYVbVnEfx7bA?g_st=ac" target="_blank" rel="noopener noreferrer" class="review-card review-card-link">
+            <div class="review-stars" aria-label="5 estrelas">★★★★★</div>
+            <blockquote>
+              “Ótima barbearia! Atendimento muito bom, ambiente agradável e os profissionais são muito caprichosos. O corte ficou exatamente do jeito que eu queria, com bastante atenção aos detalhes. Com certeza vou voltar e recomendo para quem procura um bom lugar para cortar o cabelo em Esteio.”
+            </blockquote>
+            <div class="review-footer">
+              <div class="review-author">kevin Alves dona</div>
+              <div class="review-date">Ver avaliação no Google Maps ↗</div>
+            </div>
+          </a>
+
+          <a href="https://maps.app.goo.gl/rQvK6eYVbVnEfx7bA?g_st=ac" target="_blank" rel="noopener noreferrer" class="review-card review-card-link">
+            <div class="review-stars" aria-label="5 estrelas">★★★★★</div>
+            <blockquote>
+              “Excelente barbearia! Ambiente agradável, atendimento de qualidade e profissionais muito competentes. Gosto muito daqui, sempre sou bem atendido e saio satisfeito com o resultado.”
+            </blockquote>
+            <div class="review-footer">
+              <div class="review-author">Thomas Ericssom</div>
+              <div class="review-date">Ver avaliação no Google Maps ↗</div>
+            </div>
+          </a>
         </div>
 
         <div class="reviews-cta-row">
@@ -443,20 +492,20 @@
               Esteio – RS, CEP 93260-050
             </p>
             <p style="margin: 0 0 20px; color: var(--text-muted);">
-              WhatsApp / Telefone: <strong>+55 51 98535-3015</strong><br>
-              Instagram: <strong>@manobarber_oficial</strong>
+              WhatsApp / Telefone: <strong><a href="https://wa.me/5551985353015" target="_blank" rel="noopener noreferrer" class="phone-link">+55 51 98535-3015</a></strong><br>
+              Instagram: <strong><a href="https://www.instagram.com/manobarber_oficial?cnvx=N3N4cDhud3hzbnQx" target="_blank" rel="noopener noreferrer" class="phone-link">@manobarber_oficial</a></strong>
             </p>
             <div class="calendar-actions">
-              <a href="https://maps.app.goo.gl/rQvK6eYVbVnEfx7bA?g_st=ac" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+              <a href="https://maps.app.goo.gl/rQvK6eYVbVnEfx7bA?g_st=ac" target="_blank" rel="noopener noreferrer" class="btn btn-maps btn-sm">
                 Google Maps
               </a>
-              <a href="https://waze.com/ul?q=Rua%20Caxias%2C%2054%2C%20Centro%2C%20Esteio%20-%20RS&navigate=yes" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+              <a href="https://waze.com/ul?q=Rua%20Caxias%2C%2054%2C%20Centro%2C%20Esteio%20-%20RS&navigate=yes" target="_blank" rel="noopener noreferrer" class="btn btn-waze btn-sm">
                 Abrir no Waze
               </a>
               <button type="button" id="btnCopyAddress" class="btn btn-ghost btn-sm">
                 Copiar Endereço
               </button>
-              <a href="https://www.instagram.com/manobarber_oficial?cnvx=N3N4cDhud3hzbnQx" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+              <a href="https://www.instagram.com/manobarber_oficial?cnvx=N3N4cDhud3hzbnQx" target="_blank" rel="noopener noreferrer" class="btn btn-instagram btn-sm">
                 Instagram
               </a>
               <a href="https://wa.me/5551985353015" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp btn-sm">

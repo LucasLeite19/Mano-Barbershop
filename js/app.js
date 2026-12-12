@@ -202,10 +202,10 @@
     });
   }
 
-  // ---------- Renderização de Dias (14 dias) e Horários ----------
+  // ---------- Renderização de Dias (14 dias) e Horários em Select ----------
   function renderDays() {
-    const strip = document.getElementById("daysStrip");
-    clearEl(strip);
+    const dateSelect = document.getElementById("dateSelect");
+    clearEl(dateSelect);
 
     const now = getBrazilNowParts();
     let firstValidDate = null;
@@ -221,90 +221,47 @@
         firstValidDate = dateStr;
       }
 
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "day-btn";
-      btn.disabled = isDisabled;
-      btn.dataset.date = dateStr;
-
-      const weekEl = document.createElement("span");
-      weekEl.className = "day-week";
-      weekEl.textContent = i === 0 ? "Hoje" : WEEKDAYS_SHORT[dow];
-
-      const numEl = document.createElement("span");
-      numEl.className = "day-num";
-      numEl.textContent = `${dateStr.slice(8, 10)}/${dateStr.slice(5, 7)}`;
-
-      const statusEl = document.createElement("span");
-      statusEl.className = "day-status";
-      if (isSunday) {
-        statusEl.classList.add("closed");
-        statusEl.textContent = "Fechado";
-      } else if (freeSlots.length === 0) {
-        statusEl.classList.add("full");
-        statusEl.textContent = "Encerrado";
-      } else {
-        statusEl.classList.add("free");
-        statusEl.textContent = "Aberto";
-      }
-
-      btn.append(weekEl, numEl, statusEl);
-      btn.addEventListener("click", () => {
-        state.selectedDate = dateStr;
-        const slots = getAvailableSlotsForDay(dateStr);
-        state.selectedTime = slots.length > 0 ? slots[0] : null;
-        renderDays();
-        renderSlots();
-        updateWhatsappPreview();
-      });
-
-      strip.appendChild(btn);
+      const opt = document.createElement("option");
+      opt.value = dateStr;
+      opt.disabled = isDisabled;
+      const prefix = i === 0 ? "Hoje — " : i === 1 ? "Amanhã — " : "";
+      const suffix = isSunday ? " (Domingo — Fechado)" : freeSlots.length === 0 ? " (Encerrado)" : "";
+      opt.textContent = `${prefix}${WEEKDAYS_FULL[dow]}, ${formatDateBR(dateStr)}${suffix}`;
+      dateSelect.appendChild(opt);
     }
 
     if (!state.selectedDate || getWeekdayFromIso(state.selectedDate) === 0 || getAvailableSlotsForDay(state.selectedDate).length === 0) {
       state.selectedDate = firstValidDate;
     }
 
-    if (state.selectedDate && (!state.selectedTime || isSlotPast(state.selectedDate, state.selectedTime))) {
-      const slots = getAvailableSlotsForDay(state.selectedDate);
-      state.selectedTime = slots.length > 0 ? slots[0] : null;
+    if (state.selectedDate) {
+      dateSelect.value = state.selectedDate;
     }
-
-    strip.querySelectorAll(".day-btn").forEach((btn) => {
-      btn.classList.toggle("is-selected", btn.dataset.date === state.selectedDate);
-    });
   }
 
   function renderSlots() {
-    const grid = document.getElementById("slotsGrid");
-    const label = document.getElementById("selectedDateLabel");
-    clearEl(grid);
+    const timeSelect = document.getElementById("timeSelect");
+    clearEl(timeSelect);
 
     if (!state.selectedDate) {
-      label.textContent = "";
+      state.selectedTime = null;
       return;
     }
 
-    label.textContent = `— ${formatDayFull(state.selectedDate)}`;
-
-    TIME_SLOTS.forEach((timeStr) => {
-      const past = isSlotPast(state.selectedDate, timeStr);
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "slot-btn";
-      btn.textContent = timeStr;
-      btn.disabled = past;
-      if (past) btn.classList.add("is-busy");
-      if (state.selectedTime === timeStr && !past) btn.classList.add("is-selected");
-
-      btn.addEventListener("click", () => {
-        state.selectedTime = timeStr;
-        renderSlots();
-        updateWhatsappPreview();
-      });
-
-      grid.appendChild(btn);
+    const freeSlots = getAvailableSlotsForDay(state.selectedDate);
+    freeSlots.forEach((timeStr) => {
+      const opt = document.createElement("option");
+      opt.value = timeStr;
+      opt.textContent = timeStr;
+      timeSelect.appendChild(opt);
     });
+
+    if (!state.selectedTime || !freeSlots.includes(state.selectedTime)) {
+      state.selectedTime = freeSlots.length > 0 ? freeSlots[0] : null;
+    }
+    if (state.selectedTime) {
+      timeSelect.value = state.selectedTime;
+    }
   }
 
   // ---------- Mensagem do WhatsApp + Lembretes ----------
@@ -576,6 +533,17 @@
 
     document.getElementById("barberSelect").addEventListener("change", () => {
       syncServicesForProfessional();
+      updateWhatsappPreview();
+    });
+
+    document.getElementById("dateSelect").addEventListener("change", (e) => {
+      state.selectedDate = e.target.value;
+      renderSlots();
+      updateWhatsappPreview();
+    });
+
+    document.getElementById("timeSelect").addEventListener("change", (e) => {
+      state.selectedTime = e.target.value;
       updateWhatsappPreview();
     });
 
